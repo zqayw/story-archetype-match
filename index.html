@@ -871,12 +871,16 @@ const ARCHETYPES = [
 ================================================================== */
 const STORAGE_KEY = "sap_progress_v1";
 const PASS_KEY = "sap_passcode_ok";
-/* 下单后随订单发放的口令；如需更换，改这一处即可 */
-const ACCESS_CODE = "STORY2026";
+const CODE_KEY = "sap_code";
+/* 后端校验地址：部署阿里云函数后填触发器公网地址，如 https://xxx.cn-hangzhou.fcapp.run
+   留空则回退到下方演示固定码（仅用于本地/演示；正式售卖务必接上后端并清空回退码） */
+const API_BASE = "";
+const FALLBACK_CODE = "STORY2026";
 let current = 0;
 let answers = new Array(QUESTIONS.length).fill(null);
 
 function passcodeOk(){ try{ return localStorage.getItem(PASS_KEY)==="1"; }catch(e){ return false; } }
+function savedCode(){ try{ return localStorage.getItem(CODE_KEY)||""; }catch(e){ return ""; } }
 
 /* 读取本地缓存（刷新可恢复） */
 try{
@@ -973,19 +977,58 @@ function renderQuestion(){
   $("btn-next").style.visibility = current===QUESTIONS.length-1 ? "hidden" : "visible";
 }
 
-function tryPasscode(){
-  const v = ($("passcode-input").value||"").trim();
-  if(v === ACCESS_CODE){
-    try{ localStorage.setItem(PASS_KEY,"1"); }catch(e){}
-    $("passcode-error").textContent = "";
-    if(answers.some(a=>a!==null)){ showView("quiz"); renderQuestion(); }
-    else{ showView("cover"); }
-  }else{
-    $("passcode-error").textContent = "口令不正确，请核对订单后重试";
-    $("passcode-input").value = "";
-    $("passcode-input").focus();
+let passcodeBusy = false;
+async function tryPasscode(){
+  if(passcodeBusy) return;
+  const input = $("passcode-input");
+  const v = (input.value||"").trim().toUpperCase();
+  const err = $("passcode-error");
+  if(!v){ err.textContent = "请输入订单发放的口令"; return; }
+
+  // 未配置后端：回退演示固定码
+  if(!API_BASE){
+    if(v === FALLBACK_CODE){
+      try{ localStorage.setItem(PASS_KEY,"1"); localStorage.setItem(CODE_KEY, v); }catch(e){}
+      err.textContent = "";
+      enterAfterPass();
+    }else{
+      err.textContent = "口令不正确，请核对订单后重试";
+      input.value = ""; input.focus();
+    }
+    return;
+  }
+
+  passcodeBusy = true;
+  const btn = $("btn-passcode"); btn.disabled = true;
+  err.textContent = "正在校验…";
+  try{
+    const resp = await fetch(API_BASE.replace(/\/+$/,"") + "/api/check?code=" + encodeURIComponent(v), { method:"GET" });
+    let data = {}; try{ data = await resp.json(); }catch(e){}
+    if(resp.ok && data.ok){
+      try{ localStorage.setItem(PASS_KEY,"1"); localStorage.setItem(CODE_KEY, v); }catch(e){}
+      err.textContent = "";
+      enterAfterPass();
+    }else if(resp.status === 403){
+      err.textContent = "该口令已被限制使用，请联系卖家";
+      input.value = ""; input.focus();
+    }else if(resp.status === 404){
+      err.textContent = "口令无效，请核对订单后重试";
+      input.value = ""; input.focus();
+    }else{
+      err.textContent = "网络异常，请稍后重试";
+    }
+  }catch(e){
+    err.textContent = "网络异常，请稍后重试";
+  }finally{
+    passcodeBusy = false; btn.disabled = false;
   }
 }
+
+function enterAfterPass(){
+  if(answers.some(a=>a!==null)){ showView("quiz"); renderQuestion(); }
+  else{ showView("cover"); }
+}
+
 $("btn-passcode").addEventListener("click", tryPasscode);
 $("passcode-input").addEventListener("keydown", e=>{ if(e.key==="Enter") tryPasscode(); });
 
@@ -1250,6 +1293,17 @@ function copyText(text){
 }
 $("lightbox-mask").addEventListener("click", closeLightbox);
 $("lightbox-img").addEventListener("click", e=>e.stopPropagation());
+
+/* 专属链接可自带口令：https://站点/?code=XXXX；预填并自动校验一次 */
+(function initPasscodeFromUrl(){
+  const search = (typeof location !== "undefined" && location.search) || "";
+  const m = (search.match(/[?&]code=([^&]+)/) || [])[1];
+  if(m){
+    const code = decodeURIComponent(m).trim().toUpperCase();
+    $("passcode-input").value = code;
+    if(!passcodeOk()){ setTimeout(tryPasscode, 300); }
+  }
+})();
 
 /* 刷新后恢复：先过口令门，再恢复未完成的答题进度 */
 if(!passcodeOk()){
