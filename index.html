@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#171330">
+<title>你的故事人格原型 · Story Archetype Match</title>
+<meta name="description" content="一场安静而有揭示感的互动测试：15 道生活情境题，映射出属于你的故事人格原型。娱乐性互动内容，非专业心理诊断。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ============ 基础与变量 ============ */
+:root{
+  --bg:#171330;
+  --bg-2:#241d44;
+  --card:rgba(255,255,255,.06);
+  --card-2:rgba(166,50,63,.18);
+  --line:rgba(201,163,90,.30);
+  --line-soft:rgba(232,226,244,.16);
+  --gold:#c9a35a;
+  --gold-soft:#ecd294;
+  --red:#a6323f;
+  --red-deep:#7c2230;
+  --red-soft:#c65a66;
+  --text:#f4efe7;
+  --muted:#bdb4d0;
+  --muted-2:#8b82a3;
+  --lav:#b9aee6;
+  --serif:"Noto Serif SC", Georgia, "Songti SC", serif;
+  --sans:"Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1000px 620px at 72% -10%, rgba(122,100,190,.22), transparent 60%),
+    radial-gradient(820px 520px at 8% 112%, rgba(166,50,63,.14), transparent 55%),
+    linear-gradient(180deg,#2b2352 0%,#1d1838 48%,#141126 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:var(--sans);
+  font-weight:400;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+/* 背景装饰 */
+.bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-decor .rings{
+  position:absolute;top:10%;left:50%;transform:translateX(-50%);
+  width:130vw;max-width:780px;aspect-ratio:1;border-radius:50%;
+  background:repeating-radial-gradient(circle at center, transparent 0 88px, rgba(232,226,244,.055) 88px 89px);
+}
+.bg-decor::before{
+  content:"";position:absolute;top:-20%;left:50%;transform:translateX(-50%);
+  width:120vw;height:120vw;max-width:900px;max-height:900px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%, rgba(166,50,63,.14), transparent 55%);
+}
+.bg-decor::after{
+  content:"";position:absolute;bottom:-30%;right:-20%;width:70vw;height:70vw;max-width:520px;max-height:520px;border-radius:50%;
+  background:radial-gradient(circle, rgba(201,163,90,.08), transparent 60%);
+}
+.shell{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+
+/* ============ 顶部导航 ============ */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;background:linear-gradient(to bottom, rgba(23,19,48,.9), rgba(23,19,48,.6) 70%, transparent);
+  backdrop-filter:blur(6px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:28px;height:28px;border-radius:50%;position:relative;flex:none;
+  background:conic-gradient(from 0deg, var(--gold) 0 50%, #241d44 50% 100%);
+  border:1px solid var(--line);}
+.brand-mark::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--bg)}
+.brand-name{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.06em}
+.brand-tag{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.topbar-pill{font-size:10px;letter-spacing:.16em;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-transform:uppercase}
+
+/* ============ 视图通用 ============ */
+.view{display:none;flex:1;flex-direction:column;padding:0 22px 36px;animation:fadeIn .45s ease}
+.view.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ============ 封面 ============ */
+.cover{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding-top:8px}
+.cover-orb{position:relative;width:172px;height:172px;margin:18px 0 30px}
+.cover-orb .ring{position:absolute;inset:-22px;border:1px solid var(--line-soft);border-radius:50%}
+.cover-orb .ring.r2{inset:-40px;border-color:rgba(201,163,90,.10)}
+.orb-core{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
+  background:linear-gradient(135deg,#241d44,#171330);border:1px solid var(--line)}
+.orb-half-l{position:absolute;left:0;top:0;width:50%;height:100%;background:linear-gradient(160deg,var(--gold-soft),var(--gold))}
+.orb-half-r{position:absolute;right:0;top:0;width:50%;height:100%;background:#241d44}
+.orb-sun{position:absolute;left:25%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#241d44}
+.orb-sun::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--gold)}
+.orb-moon{position:absolute;right:24%;top:50%;transform:translate(50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--gold-soft);box-shadow:inset -5px 2px 0 #241d44}
+.cover-eyebrow{font-size:11px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;margin-bottom:18px}
+.cover-title{font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;letter-spacing:.04em}
+.cover-title em{font-style:normal;color:var(--gold-soft)}
+.cover-sub{margin-top:16px;color:var(--muted);font-size:14px;max-width:300px;font-weight:300}
+.cover-meta{display:flex;gap:18px;margin:26px 0 30px;color:var(--muted-2);font-size:12px;letter-spacing:.05em}
+.cover-meta span{display:flex;align-items:center;gap:6px}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--gold)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;cursor:pointer;font-family:var(--sans);letter-spacing:.12em;
+  border-radius:999px;padding:16px 38px;font-size:15px;font-weight:500;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.btn-primary{background:linear-gradient(135deg,var(--red-soft),var(--red) 55%,var(--red-deep));color:#fff;box-shadow:0 10px 30px rgba(166,50,63,.35)}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn-gold{background:transparent;border:1px solid var(--gold);color:var(--gold-soft)}
+.cover-note{margin-top:26px;font-size:11px;color:var(--muted-2);max-width:320px;line-height:1.7}
+.cover-price{margin-top:14px;font-size:11px;color:var(--gold);letter-spacing:.08em}
+
+/* ============ 答题页 ============ */
+.quiz-head{padding:22px 0 14px}
+.quiz-progress{display:flex;align-items:center;gap:12px}
+.progress-track{flex:1;height:2px;background:var(--line-soft);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:2px;transition:width .35s ease}
+.progress-num{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.quiz-scene{margin:18px 0 22px}
+.quiz-context{font-size:11px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:12px}
+.quiz-question{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.55}
+.options{display:flex;flex-direction:column;gap:12px}
+.option{
+  text-align:left;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);
+  border-radius:16px;padding:17px 18px;display:flex;gap:14px;align-items:flex-start;
+  transition:border-color .2s, background .2s, transform .15s;
+}
+.option:hover{background:rgba(255,255,255,.10);border-color:rgba(232,226,244,.28)}
+.option:active{transform:scale(.985)}
+.option .opt-key{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold-soft);font-family:var(--serif)}
+.option .opt-text{font-size:15px;line-height:1.55;color:var(--text)}
+.option.selected{border-color:var(--red);background:rgba(166,50,63,.18);box-shadow:0 0 0 1px var(--red) inset}
+.option.selected .opt-key{background:var(--red);border-color:var(--red);color:#fff}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
+.link-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 4px}
+.link-btn:disabled{opacity:.3;cursor:default}
+
+/* ============ 结果页 ============ */
+.result{padding-top:10px}
+.result-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:10px 0 24px}
+.result-glyph{width:120px;height:120px;margin-bottom:20px;position:relative}
+.result-glyph .ring{position:absolute;inset:-14px;border:1px solid var(--line-soft);border-radius:50%}
+.result-match{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.result-match .num{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--gold-soft)}
+.result-match .pct{color:var(--muted);font-size:13px}
+.result-eyebrow{font-size:11px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.result-name{font-family:var(--serif);font-size:28px;font-weight:900;letter-spacing:.04em}
+.result-sub{margin-top:8px;color:var(--muted);font-size:13px;font-weight:300;max-width:300px}
+
+.card{background:rgba(255,255,255,.055);border:1px solid var(--line-soft);border-radius:20px;padding:20px;margin-bottom:16px}
+.card-title{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:14px}
+.card-title::before{content:"";width:16px;height:1px;background:var(--gold)}
+/* 雷达图 */
+.radar-wrap{display:flex;justify-content:center}
+.radar-wrap svg{width:100%;max-width:300px;height:auto}
+.dim-list{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.dim-row{display:grid;grid-template-columns:64px 1fr 38px;align-items:center;gap:12px}
+.dim-row .dim-name{font-size:13px;color:var(--text)}
+.dim-row .dim-bar{height:5px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+.dim-row .dim-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.dim-row .dim-val{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+/* 文案板块 */
+.trait-list{display:flex;flex-direction:column;gap:10px}
+.trait-item{display:flex;gap:10px;font-size:14px;line-height:1.6}
+.trait-item::before{content:"·";color:var(--gold);font-weight:700;flex:none}
+.trait-item span{display:block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini-card{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
+.mini-card h4{font-size:13px;color:var(--gold-soft);margin-bottom:8px;font-weight:500}
+.mini-card p{font-size:13px;color:var(--muted);line-height:1.65}
+.relate-text{font-size:14px;color:var(--muted);line-height:1.75}
+/* 结果操作 */
+.result-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.result-actions .btn{width:100%}
+.disclaimer{margin-top:22px;font-size:11px;color:var(--muted-2);line-height:1.7;text-align:center}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:var(--card-2);border:1px solid var(--line);color:var(--text);padding:11px 20px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 窄屏：双列改单列 */
+@media(max-width:400px){
+  .two-col{grid-template-columns:1fr}
+}
+/* 桌面端留白 */
+@media(min-width:520px){
+  body{background:
+    radial-gradient(1000px 620px at 72% -10%, rgba(122,100,190,.22), transparent 60%),
+    radial-gradient(820px 520px at 8% 112%, rgba(166,50,63,.14), transparent 55%),
+    linear-gradient(180deg,#2b2352 0%,#1d1838 48%,#141126 100%)}
+}
+</style>
+</head>
+<body>
+<div class="bg-decor"><div class="rings"></div></div>
+<div class="shell">
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">故事原型</div>
+        <div class="brand-tag">Story Archetype</div>
+      </div>
+    </div>
+    <div class="topbar-pill">12 种原型</div>
+  </header>
+
+  <!-- ============ 封面 ============ -->
+  <section class="view active" id="view-cover">
+    <div class="cover">
+      <div class="cover-orb">
+        <div class="ring r2"></div>
+        <div class="ring"></div>
+        <div class="orb-core">
+          <div class="orb-half-l"></div>
+          <div class="orb-half-r"></div>
+          <div class="orb-sun"></div>
+          <div class="orb-moon"></div>
+        </div>
+      </div>
+      <div class="cover-eyebrow">The Archetype Match</div>
+      <h1 class="cover-title">你的故事<br><em>人格原型</em></h1>
+      <p class="cover-sub">你带着光出发，也藏着影子——15 道生活情境题，安静地把它们映射成一个属于你的原型。</p>
+      <div class="cover-meta">
+        <span><i class="dot"></i><span>15 道情境</span></span>
+        <span><i class="dot"></i><span>6 个维度</span></span>
+        <span><i class="dot"></i><span>12 种原型</span></span>
+      </div>
+      <button class="btn btn-primary" id="btn-start">开始测试</button>
+      <div class="cover-price">完整原型报告 · 参考定价 ¥1.99 起</div>
+      <p class="cover-note">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或任何专业咨询结论。</p>
+    </div>
+  </section>
+
+  <!-- ============ 答题页 ============ -->
+  <section class="view" id="view-quiz">
+    <div class="quiz-head">
+      <div class="quiz-progress">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-num" id="progress-num">1 / 15</div>
+      </div>
+    </div>
+    <div class="quiz-scene">
+      <div class="quiz-context" id="quiz-context">情境</div>
+      <h2 class="quiz-question" id="quiz-question"></h2>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="quiz-foot">
+      <button class="link-btn" id="btn-prev">上一题</button>
+      <button class="link-btn" id="btn-next" style="color:var(--gold)">下一题</button>
+    </div>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section class="view" id="view-result">
+    <div class="result" id="result-body"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================================================================
+   数据区：6 维度 / 15 题 / 12 原型
+   扩展方法见 README.md：增题在 QUESTIONS 追加，增原型在 ARCHETYPES 追加
+================================================================== */
+
+/* 六个性格维度 */
+const DIMENSIONS = [
+  { key:"drive",   name:"锐气", desc:"进取、主导、推动结果" },
+  { key:"warm",    name:"温澜", desc:"亲和、联结、共情他人" },
+  { key:"curios",  name:"探微", desc:"求知、想象、探索可能" },
+  { key:"steady",  name:"持重", desc:"秩序、可靠、审慎稳健" },
+  { key:"bold",    name:"锋芒", desc:"突破、冒险、直接表达" },
+  { key:"inside",  name:"内观", desc:"独处、内省、向内沉淀" }
+];
+const DIM_KEYS = DIMENSIONS.map(d=>d.key);
+
+/* 15 道生活情境题；score 为各维度加分（整数） */
+const QUESTIONS = [
+  {
+    context:"空闲的周末",
+    question:"如果一整个周末都由你安排，你最想怎么过？",
+    options:[
+      { text:"约上朋友去新开的市集或小店逛逛", score:{ warm:1, curios:1 } },
+      { text:"一个人待着看书、看片，不被打扰", score:{ inside:2 } },
+      { text:"报个短途徒步，去从没去过的地方", score:{ bold:1, curios:1 } },
+      { text:"把家里收拾好，按计划清掉积压的事", score:{ steady:2 } }
+    ]
+  },
+  {
+    context:"临时邀约",
+    question:"朋友临时约你参加一个全是陌生人的聚会，你的第一反应是？",
+    options:[
+      { text:"去，正好认识些有意思的人", score:{ bold:1, warm:1 } },
+      { text:"先看聊什么话题，合得来才去", score:{ warm:1, inside:1 } },
+      { text:"更想推掉，留在熟悉的圈子里", score:{ inside:2, steady:1 } },
+      { text:"去当组织者，把场面带动起来", score:{ drive:1, bold:1 } }
+    ]
+  },
+  {
+    context:"团队协作",
+    question:"一起做项目时，你更习惯扮演哪种角色？",
+    options:[
+      { text:"先定目标和分工，推动大家往前赶", score:{ drive:2, steady:1 } },
+      { text:"照顾每个人的状态，让协作更舒服", score:{ warm:2, steady:1 } },
+      { text:"不断冒出新点子，探索各种可能", score:{ curios:2, bold:1 } },
+      { text:"独自把自己负责的那块做深做透", score:{ inside:2, curios:1 } }
+    ]
+  },
+  {
+    context:"突发打乱",
+    question:"计划好的出行突然被打乱，你会？",
+    options:[
+      { text:"立刻重新查路线，说走就走", score:{ bold:2, drive:1 } },
+      { text:"有点慌，先确认损失和备选方案", score:{ steady:2, inside:1 } },
+      { text:"觉得意外也有趣，看看能遇到什么", score:{ curios:1, bold:1 } },
+      { text:"先安慰同行的人，稳住大家情绪", score:{ warm:2, steady:1 } }
+    ]
+  },
+  {
+    context:"陌生领域",
+    question:"遇到一个完全陌生的领域，你倾向？",
+    options:[
+      { text:"先上手做，边做边学", score:{ bold:1, drive:1 } },
+      { text:"找资料系统研究透了再行动", score:{ curios:2, steady:1 } },
+      { text:"找懂的人请教，聊明白为止", score:{ warm:1, curios:1 } },
+      { text:"先放一放，等自己想清楚", score:{ inside:2, steady:1 } }
+    ]
+  },
+  {
+    context:"被人误解",
+    question:"被人当众误解时，你通常？",
+    options:[
+      { text:"当场直接把话说清楚", score:{ bold:2, drive:1 } },
+      { text:"事后找合适的人慢慢解释", score:{ warm:1, inside:1 } },
+      { text:"先不争辩，回去复盘问题出在哪", score:{ steady:2, inside:1 } },
+      { text:"不太在意，按自己的节奏继续", score:{ inside:1, bold:1 } }
+    ]
+  },
+  {
+    context:"截止压力",
+    question:"棘手任务临近截止日，你最可能？",
+    options:[
+      { text:"拆解步骤，按优先级逐条推进", score:{ steady:2, drive:1 } },
+      { text:"先冲上去把最难的部分啃下来", score:{ drive:2, bold:1 } },
+      { text:"找人搭把手，分头协作", score:{ warm:1, drive:1 } },
+      { text:"反复琢磨细节，想做到最好", score:{ curios:1, inside:1 } }
+    ]
+  },
+  {
+    context:"生活画面",
+    question:"哪种生活画面更吸引你？",
+    options:[
+      { text:"在陌生城市街头走路，随时拐进新店", score:{ curios:1, bold:1 } },
+      { text:"家里暖光，熟悉的人在身边", score:{ warm:2, steady:1 } },
+      { text:"一个人面对空旷自然，安静待很久", score:{ inside:2, curios:1 } },
+      { text:"一步步把想要的事业或作品搭起来", score:{ drive:2, steady:1 } }
+    ]
+  },
+  {
+    context:"意见分歧",
+    question:"小组讨论出现分歧时，你常是？",
+    options:[
+      { text:"拍板的人：权衡后给出方向", score:{ drive:2, steady:1 } },
+      { text:"调和的人：倾听两边，找共同点", score:{ warm:2, inside:1 } },
+      { text:"发散的人：提出第三条没被想到的路", score:{ curios:2, bold:1 } },
+      { text:"观察的人：先听完，再决定要不要表态", score:{ inside:2, steady:1 } }
+    ]
+  },
+  {
+    context:"判断标准",
+    question:"评价一件事，你更看重？",
+    options:[
+      { text:"是否有效率、拿到结果", score:{ drive:2, steady:1 } },
+      { text:"是否让人感到被尊重和温暖", score:{ warm:2, inside:1 } },
+      { text:"是否新鲜、有想象力", score:{ curios:2, bold:1 } },
+      { text:"是否稳妥、经得起检验", score:{ steady:2, inside:1 } }
+    ]
+  },
+  {
+    context:"朋友倾诉",
+    question:"好久不见的朋友找你倾诉烦恼，你会？",
+    options:[
+      { text:"先共情陪伴，不急着给建议", score:{ warm:2, inside:1 } },
+      { text:"帮他分析问题，给出可行方案", score:{ drive:1, steady:1 } },
+      { text:"陪他换个角度重新看这件事", score:{ curios:1, warm:1 } },
+      { text:"安静听着，让他慢慢说", score:{ inside:2, warm:1 } }
+    ]
+  },
+  {
+    context:"自由时间",
+    question:"如果可以自由支配一整段时间，你想？",
+    options:[
+      { text:"学一项新技能，并做出作品", score:{ drive:1, curios:1 } },
+      { text:"和亲近的人一起度假", score:{ warm:2, steady:1 } },
+      { text:"独处、读书、整理自己的想法", score:{ inside:2, curios:1 } },
+      { text:"去冒险，尝试从没做过的事", score:{ bold:2, curios:1 } }
+    ]
+  },
+  {
+    context:"重要决定",
+    question:"做一个重要决定时，你更依赖？",
+    options:[
+      { text:"目标和现实条件，快速拍板", score:{ drive:2, steady:1 } },
+      { text:"内心感受和对人的影响", score:{ warm:1, inside:1 } },
+      { text:"充分收集信息，反复推演", score:{ curios:2, steady:1 } },
+      { text:"直觉，以及想不想突破现状", score:{ bold:1, inside:1 } }
+    ]
+  },
+  {
+    context:"团队相处",
+    question:"团队里有人做得不够好，你会？",
+    options:[
+      { text:"直接指出问题，推动改进", score:{ bold:1, drive:1 } },
+      { text:"私下温和沟通，先了解难处", score:{ warm:2, inside:1 } },
+      { text:"用规则和标准把流程理顺", score:{ steady:2, drive:1 } },
+      { text:"先观察，避免当面让人难堪", score:{ inside:2, warm:1 } }
+    ]
+  },
+  {
+    context:"回望一年",
+    question:"回看过去一年，你最在意自己哪方面的成长？",
+    options:[
+      { text:"更主动地争取了想要的东西", score:{ drive:2, bold:1 } },
+      { text:"和身边人的关系更深更稳", score:{ warm:2, steady:1 } },
+      { text:"看见了更多以前不知道的世界", score:{ curios:2, inside:1 } },
+      { text:"内心更安定，知道自己要什么", score:{ inside:2, steady:1 } }
+    ]
+  }
+];
+
+/* 12 种原创人格原型。
+   vector：6 维偏好强度 0–3；glyph：几何图形标识类型 */
+const ARCHETYPES = [
+  {
+    id:"torch", name:"破晓执炬者", sub:"在天色未明时先举起光的人",
+    glyph:"torch",
+    vector:{ drive:3, warm:1, curios:1, steady:1, bold:2, inside:0 },
+    traits:["习惯先站出来把局面挑明，再带人往前走。","目标感很强，认定方向后会持续推动落地。","不怕承担责任，也愿意替团队挡掉犹豫。"],
+    strength:"行动力与号召力是你的天然优势：你能在混乱里先定方向，把模糊的想法变成具体的步骤，身边人容易被你的笃定带动。",
+    blind:"有时推进过快，会忽略他人尚未准备好的情绪；当结果不如预期，也容易把压力独自扛下。",
+    pressure:"压力越大越倾向亲自上手，用行动压住焦虑；若连续受挫，会转为强硬、听不进不同意见。",
+    relation:"和稳健、细腻的类型互补最好；你欣赏敢说真话的人，对反复拖延、只说不做的节奏容易失去耐心。"
+  },
+  {
+    id:"tide", name:"潮汐织暖者", sub:"用温度把人与人慢慢织在一起",
+    glyph:"tide",
+    vector:{ drive:1, warm:3, curios:1, steady:1, bold:0, inside:2 },
+    traits:["很容易察觉别人情绪里细微的变化。","习惯先照顾关系，再谈事情本身。","内心柔软，但温情背后有自己的坚持。"],
+    strength:"你天生擅长建立信任与联结：让人觉得被听见、被理解，团队里的松动和隔阂往往由你一点点弥合。",
+    blind:"过度顾及他人时容易委屈自己；不擅长拒绝，情绪积压到一定程度才突然退缩。",
+    pressure:"压力下先沉默消化，再试着安抚别人；长期被索取温暖后，会需要一段独处时间来回血。",
+    relation:"你和开放、真诚的类型相处最舒服；边界模糊、习惯单方面倾诉的关系，会持续消耗你。"
+  },
+  {
+    id:"starpath", name:"星轨探路人", sub:"沿着好奇走向未知边界的人",
+    glyph:"starpath",
+    vector:{ drive:1, warm:1, curios:3, steady:0, bold:2, inside:1 },
+    traits:["对陌生概念和新鲜事物有天然的兴趣。","想法跳跃，常能联想到别人没注意的角度。","愿意为一个有意思的可能去试错。"],
+    strength:"想象力与探索欲是你的亮点：你能为局面打开新的可能性，把旧问题问出新的解法，让身边充满新鲜空气。",
+    blind:"兴趣宽泛时容易浅尝辄止；想法很多，落地和收尾常常需要别人推一把。",
+    pressure:"压力下会先用逃避式的好奇分散注意力，若必须落地，才强迫自己收敛聚焦。",
+    relation:"你需要留有空间、不黏人的同伴；节奏刻板、反复否定新想法的环境会让你很快倦怠。"
+  },
+  {
+    id:"lamp", name:"磐岸守灯人", sub:"在岸边把灯一直留着的人",
+    glyph:"lamp",
+    vector:{ drive:1, warm:2, curios:0, steady:3, bold:0, inside:1 },
+    traits:["做事有条理，答应的事通常会有交代。","偏好稳定可预期的节奏，不喜欢大起大落。","温和可靠，是别人遇到难处时会想到的人。"],
+    strength:"你的可靠本身就是力量：秩序感、耐心和责任感让你成为团队里的压舱石，事情交到你手里容易让人安心。",
+    blind:"面对突变适应偏慢，可能因固守规则而错过机会；不擅长主动表达需求，容易被安排过多琐事。",
+    pressure:"压力下会加倍依靠流程和清单稳住自己；若秩序被持续打乱，会变得紧绷、抗拒变化。",
+    relation:"你和情绪稳定、说话算数的人相处长久；节奏激进、频繁变卦的关系会让你长期不安。"
+  },
+  {
+    id:"rider", name:"野径迎风者", sub:"迎着风往没路的地方走的人",
+    glyph:"rider",
+    vector:{ drive:2, warm:0, curios:1, steady:0, bold:3, inside:0 },
+    traits:["讨厌被框住，越有阻力越想冲过去。","表达直接，不喜欢绕弯子和应酬场面。","凭直觉行动，愿意为刺激和自由承担代价。"],
+    strength:"你有破局的锐气：敢于在所有人犹豫时迈出第一步，打破僵局、挑战惯性，把看似不可能的事先做成样子。",
+    blind:"容易冲动决策，事后才补细节；说话直接可能伤人，对琐碎的耐心不足。",
+    pressure:"压力下第一反应是对抗或突围，硬碰硬；若发现硬闯无效，会迅速失去耐性并想退出。",
+    relation:"你欣赏同样爽快、有底气的人；过度敏感、反复纠缠或要求你时刻顾及情绪的相处方式，会让你想逃离。"
+  },
+  {
+    id:"hollow", name:"幽谷静思者", sub:"在安静深处听见自己回声的人",
+    glyph:"hollow",
+    vector:{ drive:0, warm:1, curios:2, steady:1, bold:0, inside:3 },
+    traits:["需要大量独处时间来恢复精力。","习惯先在心里想清楚，再对外表达。","对情绪和氛围有细腻而安静的感知。"],
+    strength:"内省与深度是你的天赋：你能沉到事情的底部，看见表面之下的脉络，产出经过沉淀的、有分量的判断。",
+    blind:"想得多、说得少，容易被误以为冷漠；在需要即时表态的场合会显得退缩，想法常被别人抢先。",
+    pressure:"压力下先缩回自己的世界反复咀嚼，对外减少回应；长期被打扰会出现明显的情绪内耗。",
+    relation:"你需要尊重沉默、不追问的伙伴；过度喧闹、时刻要回应的社交会透支你。"
+  },
+  {
+    id:"hearth", name:"炉火归巢者", sub:"把寻常日子焐出温度的人",
+    glyph:"hearth",
+    vector:{ drive:1, warm:3, curios:0, steady:2, bold:0, inside:1 },
+    traits:["看重熟悉、安稳和彼此照应的关系。","愿意为身边人的具体生活花心思。","情绪温和，不喜冲突，习惯把家经营好。"],
+    strength:"你擅长经营归属感：把日常细节照顾妥当，让亲近的人感到踏实被爱，是你能给予他人最持久的礼物。",
+    blind:"为维持安稳可能回避必要的冲突；自我成长常被家庭和他人的需求排在后面。",
+    pressure:"压力下先把身边人安顿好，自己的烦恼往后放；长期付出得不到回应时，会默默累积委屈。",
+    relation:"你和念旧、稳定、愿意共同经营日常的人契合；飘忽不定、只索取不回馈的关系会让你疲惫。"
+  },
+  {
+    id:"builder", name:"远山筑城者", sub:"一砖一瓦垒起长远格局的人",
+    glyph:"builder",
+    vector:{ drive:3, warm:1, curios:0, steady:3, bold:1, inside:0 },
+    traits:["习惯用长远眼光规划当下的每一步。","自律性强，愿意为大目标延迟满足。","判断务实，看重结构和可持续性。"],
+    strength:"你有把想法建成体系的能力：目标清晰、执行扎实，能在较长周期里持续积累，把地基打得比别人都稳。",
+    blind:"对效率低、情绪化的事容忍度有限；容易过于紧绷，忘了留出松弛和意外的空间。",
+    pressure:"压力下会更严格地自我管理，用计划消化焦虑；一旦计划失控，会陷入强烈的不确定感。",
+    relation:"你和有目标、能落地的同伴互相认可；只谈情怀不肯做事、频繁打乱规划的合作会让你警惕。"
+  },
+  {
+    id:"prism", name:"棱镜折光者", sub:"把一道光折成许多颜色的人",
+    glyph:"prism",
+    vector:{ drive:0, warm:2, curios:3, steady:1, bold:1, inside:1 },
+    traits:["兴趣面广，能在不同领域之间搭桥。","表达富有想象力，善于把复杂的事讲得动人。","对美、氛围和他人的感受都很敏感。"],
+    strength:"你拥有跨界的感知力：既能吸收信息，也能转化成有美感、有温度的表达，很适合连接想法与人。",
+    blind:"注意力容易被新的吸引带走；面对枯燥重复的执行环节，坚持力会明显下降。",
+    pressure:"压力下先通过创作、倾诉或转换视角缓解情绪；若必须直面冲突，会显得回避。",
+    relation:"你需要懂得欣赏你想法、情绪稳定的同伴；冷漠、只讲效率、否定感受的相处环境会让你关闭自己。"
+  },
+  {
+    id:"strategist", name:"暗巷执棋者", sub:"在安静处看清全局再落子的人",
+    glyph:"strategist",
+    vector:{ drive:1, warm:0, curios:1, steady:3, bold:0, inside:3 },
+    traits:["行事前先观察布局，不急于表态。","理性克制，情绪很少写在脸上。","擅长复盘，习惯从规律里找解法。"],
+    strength:"你具备冷静的全局感：能在信息不完整时保持审慎，看穿表面博弈，做出经过权衡而不冲动的决策。",
+    blind:"过于审慎会错失时机；与人相处时显得有距离感，不容易让人走近。",
+    pressure:"压力下不动声色地后撤观察，把情绪压到台面之下；长期思虑过重，容易睡眠和情绪受到影响。",
+    relation:"你欣赏聪明、沉稳、不啰嗦的人；情绪外露、逼迫你立刻表态的关系会让你想要抽身。"
+  },
+  {
+    id:"herald", name:"烈焰传声者", sub:"把心里的火说给世界听的人",
+    glyph:"herald",
+    vector:{ drive:1, warm:2, curios:0, steady:0, bold:3, inside:0 },
+    traits:["表达欲强，喜欢把观点和热情传递出去。","感染力足，容易带动现场气氛。","爱憎分明，对认同的人和事格外投入。"],
+    strength:"你有照亮他人的魅力：真诚而直接的表达能聚拢同频的人，推动事情被看见、被讨论，是天然的传声筒。",
+    blind:"情绪上来时容易说得太满；在意他人的反响，被忽略或质疑时会感到受挫。",
+    pressure:"压力下更想发声、用表达回应局面；若声音不被听见，会变得急躁或强烈反抗。",
+    relation:"你需要愿意回应、能接住你热情的同伴；冷淡压抑、要求你收起锋芒的环境会让你窒息。"
+  },
+  {
+    id:"diver", name:"深潜拾贝者", sub:"潜到深处拾起细碎光亮的人",
+    glyph:"diver",
+    vector:{ drive:2, warm:0, curios:3, steady:1, bold:1, inside:1 },
+    traits:["对感兴趣的事会钻得很深，不满足于表层。","习惯带着问题持续探索，直到摸到本质。","独处时也能从思考和发现里获得乐趣。"],
+    strength:"你有钻研到底的韧性：能在一个方向上不断下潜，积累出别人看不见的细节与洞见，把好奇变成真正的专长。",
+    blind:"容易一头扎进自己的领域，忽略人际维护；对缺乏深度的社交和话题兴趣寥寥。",
+    pressure:"压力下先钻进研究或具体任务里寻找掌控感；被要求在不熟悉的领域快速表现时，会不安。",
+    relation:"你和同样有钻研精神、尊重你独处空间的人相处得来；浮于表面、频繁寒暄的圈子会消耗你。"
+  }
+];
+
+/* ==================================================================
+   计算与渲染逻辑
+================================================================== */
+const STORAGE_KEY = "sap_progress_v1";
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+/* 读取本地缓存（刷新可恢复） */
+try{
+  const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+  if(saved && Array.isArray(saved.answers) && saved.answers.length === QUESTIONS.length){
+    answers = saved.answers;
+    current = Math.min(saved.current || 0, QUESTIONS.length - 1);
+  }
+}catch(e){}
+
+const $ = id => document.getElementById(id);
+
+function persist(){
+  try{ sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, current })); }catch(e){}
+}
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-" + name).classList.add("active");
+  window.scrollTo({ top:0 });
+}
+
+/* ---------- 计分 ---------- */
+function maxPossible(){
+  const max = {};
+  DIM_KEYS.forEach(k=>max[k]=0);
+  QUESTIONS.forEach(q=>{
+    DIM_KEYS.forEach(k=>{
+      let m = 0;
+      q.options.forEach(o=>{ m = Math.max(m, o.score[k]||0); });
+      max[k]+=m;
+    });
+  });
+  return max;
+}
+
+function calcScores(){
+  const raw = {}; DIM_KEYS.forEach(k=>raw[k]=0);
+  answers.forEach((oi, qi)=>{
+    if(oi==null) return;
+    const opt = QUESTIONS[qi].options[oi];
+    DIM_KEYS.forEach(k=>{ raw[k]+= opt.score[k]||0; });
+  });
+  const max = maxPossible();
+  const pct = {};
+  DIM_KEYS.forEach(k=>{ pct[k] = Math.round((raw[k]/max[k])*100); });
+  return { raw, pct, max };
+}
+
+/* 余弦相似度匹配原型，返回排序后的结果 */
+function matchArchetypes(pct){
+  const user = DIM_KEYS.map(k=> (pct[k]/100)*3 ); // 归一到 0–3
+  const scored = ARCHETYPES.map(a=>{
+    const v = DIM_KEYS.map(k=> a.vector[k]||0);
+    let dot=0, um=0, vm=0;
+    for(let i=0;i<6;i++){ dot+=user[i]*v[i]; um+=user[i]*user[i]; vm+=v[i]*v[i]; }
+    const sim = (vm===0||um===0) ? 0 : dot/(Math.sqrt(um)*Math.sqrt(vm));
+    const match = Math.round(Math.min(97, Math.max(66, 66 + sim*31)));
+    return { archetype:a, sim, match };
+  });
+  scored.sort((x,y)=> y.sim - x.sim);
+  return scored;
+}
+
+/* ---------- 答题页 ---------- */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  $("progress-num").textContent = (current+1) + " / " + QUESTIONS.length;
+  $("progress-fill").style.width = ((current)/QUESTIONS.length*100) + "%";
+  $("quiz-context").textContent = "情境 " + (current+1) + " · " + q.context;
+  $("quiz-question").textContent = q.question;
+  $("btn-prev").disabled = current===0;
+
+  const box = $("options");
+  box.innerHTML = "";
+  q.options.forEach((opt, i)=>{
+    const el = document.createElement("button");
+    el.className = "option" + (answers[current]===i ? " selected" : "");
+    el.innerHTML = '<span class="opt-key">' + ["A","B","C","D"][i] + '</span><span class="opt-text">' + opt.text + '</span>';
+    el.addEventListener("click", ()=>{
+      answers[current] = i;
+      persist();
+      box.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+      el.classList.add("selected");
+      $("progress-fill").style.width = ((current+1)/QUESTIONS.length*100) + "%";
+      setTimeout(()=>{
+        if(current < QUESTIONS.length-1){ current++; persist(); renderQuestion(); }
+        else{ finish(); }
+      }, 260);
+    });
+    box.appendChild(el);
+  });
+
+  $("btn-next").style.visibility = current===QUESTIONS.length-1 ? "hidden" : "visible";
+}
+
+$("btn-start").addEventListener("click", ()=>{ showView("quiz"); renderQuestion(); });
+$("btn-prev").addEventListener("click", ()=>{
+  if(current>0){ current--; persist(); renderQuestion(); }
+});
+$("btn-next").addEventListener("click", ()=>{
+  if(answers[current]==null){ toast("请先选择一个选项"); return; }
+  if(current<QUESTIONS.length-1){ current++; persist(); renderQuestion(); }
+});
+
+/* ---------- 结果渲染 ---------- */
+let lastResult = null;
+
+function finish(){
+  const { pct } = calcScores();
+  const ranked = matchArchetypes(pct);
+  lastResult = { pct, top:ranked[0], second:ranked[1], all:ranked };
+  try{ sessionStorage.removeItem(STORAGE_KEY); }catch(e){}
+  renderResult();
+  showView("result");
+}
+
+/* 原型几何图形（原创 SVG 组合） */
+function glyphSVG(id, size){
+  const s = size || 120;
+  const G = {
+    torch:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 30 L74 66 L60 60 L46 66 Z" fill="#a6323f"/><rect x="57" y="66" width="6" height="20" fill="#c9a35a"/>',
+    tide:   '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M34 56 Q47 44 60 56 T86 56" fill="none" stroke="#c65a66" stroke-width="2"/><path d="M34 68 Q47 56 60 68 T86 68" fill="none" stroke="#c9a35a" stroke-width="2"/>',
+    starpath: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 34 L67 53 L86 53 L71 65 L77 84 L60 72 L43 84 L49 65 L34 53 L53 53 Z" fill="#c9a35a" opacity=".9"/>',
+    lamp:   '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 34 L76 66 L44 66 Z" fill="#171330" stroke="#c9a35a" stroke-width="1.4"/><rect x="55" y="66" width="10" height="16" fill="#a6323f"/>',
+    rider:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M32 74 L60 34 L88 74 Z" fill="none" stroke="#c65a66" stroke-width="2"/><circle cx="60" cy="62" r="6" fill="#c9a35a"/>',
+    hollow: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><circle cx="60" cy="60" r="20" fill="#171330" stroke="#c9a35a" stroke-width="1.4"/><circle cx="60" cy="60" r="6" fill="#c65a66"/>',
+    hearth: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M40 66 L60 44 L80 66" fill="none" stroke="#c9a35a" stroke-width="2"/><rect x="46" y="66" width="28" height="16" rx="3" fill="#a6323f"/>',
+    builder:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><rect x="42" y="46" width="16" height="16" fill="#c9a35a"/><rect x="62" y="46" width="16" height="16" fill="#171330" stroke="#c9a35a"/><rect x="42" y="66" width="16" height="16" fill="#171330" stroke="#c9a35a"/><rect x="62" y="66" width="16" height="16" fill="#a6323f"/>',
+    prism:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 36 L82 76 L38 76 Z" fill="none" stroke="#c9a35a" stroke-width="1.6"/><path d="M60 48 L72 70 L48 70 Z" fill="#c65a66" opacity=".7"/>',
+    strategist: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 34 L72 48 L60 62 L48 48 Z" fill="#c9a35a"/><rect x="52" y="62" width="16" height="18" fill="none" stroke="#c65a66" stroke-width="1.6"/>',
+    herald: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 30 C70 44 70 60 60 78 C50 60 50 44 60 30 Z" fill="#a6323f"/><path d="M60 40 L60 70" stroke="#c9a35a" stroke-width="1.4"/>',
+    diver:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><ellipse cx="60" cy="62" rx="18" ry="12" fill="none" stroke="#c65a66" stroke-width="1.6"/><circle cx="60" cy="62" r="7" fill="#c9a35a"/>'
+  };
+  return '<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'">'+(G[id]||G.diver)+'</svg>';
+}
+
+/* 雷达图 SVG */
+function radarSVG(pct){
+  const cx=150, cy=150, R=104, n=6;
+  const angle = i=> -Math.PI/2 + i*2*Math.PI/n;
+  const pt = (i, r)=> [cx + Math.cos(angle(i))*r, cy + Math.sin(angle(i))*r];
+  let grid = "";
+  [0.33,0.66,1].forEach(fr=>{
+    let p=[];
+    for(let i=0;i<n;i++){ const [x,y]=pt(i,R*fr); p.push(x+","+y); }
+    grid += '<polygon points="'+p.join(" ")+'" fill="none" stroke="rgba(201,163,90,.14)" stroke-width="1"/>';
+  });
+  let axes="", labels="";
+  for(let i=0;i<n;i++){
+    const [x,y]=pt(i,R);
+    axes += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="rgba(201,163,90,.12)"/>';
+    const [lx,ly]=pt(i,R+24);
+    labels += '<text x="'+lx+'" y="'+ly+'" text-anchor="middle" dominant-baseline="middle" fill="#bdb4d0" font-size="12" font-family="Noto Sans SC">'+DIMENSIONS[i].name+'</text>';
+  }
+  let poly=[];
+  for(let i=0;i<n;i++){
+    const r = R * (pct[DIM_KEYS[i]]/100);
+    poly.push(pt(i,r).join(","));
+  }
+  const area = '<polygon points="'+poly.join(" ")+'" fill="rgba(166,50,63,.30)" stroke="#c65a66" stroke-width="1.6"/>';
+  let dots="";
+  for(let i=0;i<n;i++){ const [x,y]=pt(i,R*(pct[DIM_KEYS[i]]/100)); dots+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#c9a35a"/>'; }
+  return '<svg viewBox="0 0 300 300">'+grid+axes+labels+area+dots+'</svg>';
+}
+
+function renderResult(){
+  const { pct, top } = lastResult;
+  const a = top.archetype;
+  const body = $("result-body");
+
+  const dimBars = DIMENSIONS.map(d=>{
+    const v = pct[d.key];
+    return '<div class="dim-row"><span class="dim-name">'+d.name+'</span>'+
+      '<div class="dim-bar"><div class="dim-fill" style="width:'+v+'%"></div></div>'+
+      '<span class="dim-val">'+v+'</span></div>';
+  }).join("");
+
+  const traits = a.traits.map(t=>'<div class="trait-item"><span>'+t+'</span></div>').join("");
+
+  body.innerHTML =
+    '<div class="result-hero">'+
+      '<div class="result-glyph"><div class="ring"></div>'+glyphSVG(a.id,120)+'</div>'+
+      '<div class="result-eyebrow">Your Archetype</div>'+
+      '<div class="result-name">'+a.name+'</div>'+
+      '<div class="result-sub">'+a.sub+'</div>'+
+      '<div class="result-match"><span class="num">'+top.match+'</span><span class="pct">% 匹配度</span></div>'+
+    '</div>'+
+
+    '<div class="card">'+
+      '<div class="card-title"><span>六维性格画像</span></div>'+
+      '<div class="radar-wrap">'+radarSVG(pct)+'</div>'+
+      '<div class="dim-list">'+dimBars+'</div>'+
+    '</div>'+
+
+    '<div class="card">'+
+      '<div class="card-title"><span>人格特点</span></div>'+
+      '<div class="trait-list">'+traits+'</div>'+
+    '</div>'+
+
+    '<div class="two-col">'+
+      '<div class="mini-card"><h4>优势分析</h4><p>'+a.strength+'</p></div>'+
+      '<div class="mini-card"><h4>容易出现的问题</h4><p>'+a.blind+'</p></div>'+
+    '</div>'+
+
+    '<div class="card" style="margin-top:16px">'+
+      '<div class="card-title"><span>面对压力时的反应</span></div>'+
+      '<p class="relate-text">'+a.pressure+'</p>'+
+    '</div>'+
+
+    '<div class="card">'+
+      '<div class="card-title"><span>与其他人格的相处特点</span></div>'+
+      '<p class="relate-text">'+a.relation+'</p>'+
+    '</div>'+
+
+    '<div class="result-actions">'+
+      '<button class="btn btn-primary" id="btn-share">保存 / 分享结果卡片</button>'+
+      '<button class="btn btn-ghost" id="btn-retry">重新测试</button>'+
+    '</div>'+
+    '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
+
+  $("btn-retry").addEventListener("click", ()=>{
+    answers = new Array(QUESTIONS.length).fill(null);
+    current = 0;
+    try{ sessionStorage.removeItem(STORAGE_KEY); }catch(e){}
+    showView("cover");
+  });
+  $("btn-share").addEventListener("click", shareResult);
+}
+
+/* ---------- 结果卡片（Canvas 绘制） ---------- */
+function drawCard(){
+  const { pct, top } = lastResult;
+  const a = top.archetype;
+  const W=1080, H=1440;
+  const cv = document.createElement("canvas");
+  cv.width=W; cv.height=H;
+  const ctx = cv.getContext("2d");
+
+  /* 背景 */
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#241d44"); bg.addColorStop(1,"#141126");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  /* 光晕 */
+  const glow = ctx.createRadialGradient(W/2,360,40,W/2,360,420);
+  glow.addColorStop(0,"rgba(166,50,63,.28)"); glow.addColorStop(1,"transparent");
+  ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
+
+  /* 圆环 */
+  ctx.strokeStyle="rgba(201,163,90,.22)"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(W/2,360,190,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2,360,225,0,Math.PI*2); ctx.strokeStyle="rgba(201,163,90,.10)"; ctx.stroke();
+
+  /* 中央几何（简化复刻原型符号底色圆） */
+  ctx.beginPath(); ctx.arc(W/2,360,130,0,Math.PI*2);
+  ctx.fillStyle="#171330"; ctx.fill();
+  ctx.strokeStyle="#c9a35a"; ctx.lineWidth=1.5; ctx.stroke();
+
+  /* 用内嵌 SVG 画到 canvas：离屏 SVG 序列化 → Image */
+  const svg = new XMLSerializer().serializeToString(
+    (new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'+glyphSVG(a.id,120).replace(/^<svg[^>]*>|<\/svg>$/g,"")+'</svg>',"text/xml")).documentElement
+  );
+  const img = new Image();
+  const svgUrl = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+
+  const drawAfter = ()=>{
+    ctx.drawImage(img, W/2-90, 270, 180, 180);
+    paintCardText(ctx, W, H, a, top, pct);
+  };
+  img.onload = drawAfter;
+  img.onerror = drawAfter;
+  img.src = svgUrl;
+  return cv;
+}
+
+function paintCardText(ctx, W, H, a, top, pct){
+  const center = W/2;
+  ctx.textAlign="center";
+
+  ctx.fillStyle="#c9a35a"; ctx.font="500 30px 'Noto Sans SC', sans-serif";
+  ctx.fillText("你 的 故 事 人 格 原 型", center, 640);
+
+  ctx.fillStyle="#f4efe7"; ctx.font="900 64px 'Noto Serif SC', serif";
+  ctx.fillText(a.name, center, 730);
+
+  ctx.fillStyle="#bdb4d0"; ctx.font="300 28px 'Noto Sans SC', sans-serif";
+  wrapText(ctx, a.sub, center, 780, 600, 40);
+
+  /* 匹配度 */
+  ctx.fillStyle="#c9a35a"; ctx.font="700 56px 'Noto Serif SC', serif";
+  ctx.fillText(top.match+"%", center, 880);
+  ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
+  ctx.fillText("匹配度", center, 920);
+
+  /* 六维条 */
+  const bx=180, bw=W-360, by=1010;
+  DIMENSIONS.forEach((d,i)=>{
+    const y=by+i*52;
+    ctx.textAlign="left"; ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
+    ctx.fillText(d.name, bx, y+8);
+    ctx.fillStyle="rgba(236,228,224,.10)";
+    roundRect(ctx, bx+150, y, bw-150, 12, 6); ctx.fill();
+    const v=pct[d.key];
+    const g=ctx.createLinearGradient(bx+150,0,bx+bw,0);
+    g.addColorStop(0,"#a6323f"); g.addColorStop(1,"#c9a35a");
+    ctx.fillStyle=g;
+    roundRect(ctx, bx+150, y, (bw-150)*v/100, 12, 6); ctx.fill();
+    ctx.textAlign="right"; ctx.fillStyle="#c9a35a"; ctx.font="22px 'Noto Sans SC', sans-serif";
+    ctx.fillText(v, bx+bw, y+8);
+  });
+
+  /* 底部 */
+  ctx.textAlign="center"; ctx.fillStyle="#8b82a3"; ctx.font="22px 'Noto Sans SC', sans-serif";
+  ctx.fillText("Story Archetype Match · 娱乐互动测试", center, H-120);
+  ctx.fillStyle="#6f6684"; ctx.font="20px 'Noto Sans SC', sans-serif";
+  ctx.fillText("结果仅供娱乐，不构成专业心理诊断", center, H-82);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxW, lh){
+  let line="", lines=[];
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW && line){ lines.push(line); line=ch; }
+    else line+=ch;
+  }
+  lines.push(line);
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));
+}
+
+let cardCanvas=null;
+function shareResult(){
+  cardCanvas = drawCard();
+  /* 等 SVG 异步绘制后再分享/下载 */
+  setTimeout(async ()=>{
+    const blob = await new Promise(r=>cardCanvas.toBlob(r,"image/png"));
+    const file = new File([blob], "story-archetype-"+lastResult.top.archetype.id+".png", { type:"image/png" });
+    const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
+
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      try{
+        await navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
+        return;
+      }catch(e){ if(e.name==="AbortError") return; }
+    }
+    /* 降级：保存图片 + 复制文案 */
+    downloadCard();
+    copyText(shareText);
+    toast("结果卡片已保存，文案已复制");
+  }, 180);
+}
+
+function downloadCard(){
+  const a=document.createElement("a");
+  a.href=cardCanvas.toDataURL("image/png");
+  a.download="故事人格原型-"+lastResult.top.archetype.name+".png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(()=>{});
+  }
+}
+
+/* 刷新后恢复未完成的答题进度 */
+if(answers.some(a=>a!==null)){
+  showView("quiz");
+  renderQuestion();
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+</script>
+</body>
+</html>
