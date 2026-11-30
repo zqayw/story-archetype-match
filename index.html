@@ -172,6 +172,9 @@ body{
 .mini-card h4{font-size:13px;color:var(--gold-soft);margin-bottom:8px;font-weight:500}
 .mini-card p{font-size:13px;color:var(--muted);line-height:1.65}
 .relate-text{font-size:14px;color:var(--muted);line-height:1.75}
+/* 卡片预览（安卓可长按保存） */
+.card-preview{width:100%;border-radius:14px;border:1px solid var(--line-soft);display:block}
+.preview-tip{margin-top:10px;font-size:11px;color:var(--muted-2);text-align:center}
 /* 结果操作 */
 .result-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .result-actions .btn{width:100%}
@@ -781,11 +784,24 @@ function renderResult(){
       '<p class="relate-text">'+a.relation+'</p>'+
     '</div>'+
 
+    '<div class="card">'+
+      '<div class="card-title"><span>结果卡片（长按图片可保存）</span></div>'+
+      '<img class="card-preview" id="card-preview" alt="人格原型结果卡片" />'+
+      '<p class="preview-tip">安卓手机若无法直接下载，长按上方图片即可保存到相册</p>'+
+    '</div>'+
+
     '<div class="result-actions">'+
       '<button class="btn btn-primary" id="btn-share">保存 / 分享结果卡片</button>'+
       '<button class="btn btn-ghost" id="btn-retry">重新测试</button>'+
     '</div>'+
     '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
+
+  /* 预生成卡片并填入预览图，供安卓长按保存 */
+  try{
+    cardCanvas = drawCard();
+    const prev = $("card-preview");
+    if(prev) prev.src = cardCanvas.toDataURL("image/png");
+  }catch(e){}
 
   $("btn-retry").addEventListener("click", ()=>{
     answers = new Array(QUESTIONS.length).fill(null);
@@ -932,20 +948,45 @@ async function shareResult(){
   /* 降级：保存图片 + 复制文案 */
   downloadCard();
   copyText(shareText);
-  toast("结果卡片已保存，文案已复制");
+  toast("卡片已生成，可长按图片保存，文案已复制");
 }
 
-function downloadCard(){
+function triggerDownload(href, name){
+  const a=document.createElement("a");
+  a.href=href; a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>a.remove(),100);
+}
+
+async function downloadCard(){
+  const name = "story-archetype-"+lastResult.top.archetype.id+".png";
+  /* 1) Blob URL：安卓浏览器相对更易触发下载 */
   try{
-    const url = cardCanvas.toDataURL("image/png");
-    const a=document.createElement("a");
-    a.href=url;
-    a.download="story-archetype-"+lastResult.top.archetype.id+".png";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(()=>a.remove(),100);
+    const blob = await new Promise(res=>cardCanvas.toBlob(res,"image/png"));
+    if(blob){
+      const blobUrl = URL.createObjectURL(blob);
+      triggerDownload(blobUrl, name);
+      setTimeout(()=>URL.revokeObjectURL(blobUrl), 1000);
+      return;
+    }
+  }catch(err){}
+  /* 2) dataURL 下载 */
+  try{
+    triggerDownload(cardCanvas.toDataURL("image/png"), name);
+    return;
+  }catch(err){}
+  /* 3) 兜底：新窗口打开图片，长按保存 */
+  openImageInNewPage();
+}
+
+function openImageInNewPage(){
+  try{
+    const url=cardCanvas.toDataURL("image/png");
+    const win=window.open(url,"_blank");
+    if(!win){ toast("请长按上方卡片图片保存"); }
+    else{ toast("图片已打开，长按可保存"); }
   }catch(err){
-    toast("当前浏览器无法保存图片，可长按页面截图");
+    toast("请长按上方卡片图片保存");
   }
 }
 
