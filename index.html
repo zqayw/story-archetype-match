@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#171330">
 <title>你的故事人格原型 · Story Archetype Match</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171330'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23c9a35a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23a6323f'/%3E%3C/svg%3E">
 <meta name="description" content="一场安静而有揭示感的互动测试：15 道生活情境题，映射出属于你的故事人格原型。娱乐性互动内容，非专业心理诊断。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
@@ -175,6 +176,14 @@ body{
 /* 卡片预览（安卓可长按保存） */
 .card-preview{width:100%;border-radius:14px;border:1px solid var(--line-soft);display:block}
 .preview-tip{margin-top:10px;font-size:11px;color:var(--muted-2);text-align:center}
+/* 隐藏资源清单 */
+.asset-list{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+/* 大屏查看层 */
+.lightbox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center}
+.lightbox.open{display:flex}
+.lightbox-mask{position:absolute;inset:0;background:rgba(8,6,18,.94)}
+.lightbox-img{position:relative;max-width:88%;max-height:80%;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox-tip{position:relative;position:absolute;bottom:46px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:13px;background:rgba(20,16,38,.8);padding:9px 16px;border-radius:999px;border:1px solid var(--line-soft);white-space:nowrap}
 /* 结果操作 */
 .result-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .result-actions .btn{width:100%}
@@ -265,6 +274,20 @@ body{
   </section>
 
 </div>
+<!-- 静态形象卡资源清单（供发布链路打包收录，页面隐藏） -->
+<div class="asset-list" aria-hidden="true">
+  <img src="assets/cards/torch.png" alt=""><img src="assets/cards/tide.png" alt=""><img src="assets/cards/starpath.png" alt=""><img src="assets/cards/lamp.png" alt="">
+  <img src="assets/cards/rider.png" alt=""><img src="assets/cards/hollow.png" alt=""><img src="assets/cards/hearth.png" alt=""><img src="assets/cards/builder.png" alt="">
+  <img src="assets/cards/prism.png" alt=""><img src="assets/cards/strategist.png" alt=""><img src="assets/cards/herald.png" alt=""><img src="assets/cards/diver.png" alt="">
+</div>
+
+<!-- 大屏查看层 -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-mask" id="lightbox-mask"></div>
+  <img class="lightbox-img" id="lightbox-img" alt="结果卡片大图" />
+  <div class="lightbox-tip">长按图片保存到相册，或直接截图分享</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -785,9 +808,10 @@ function renderResult(){
     '</div>'+
 
     '<div class="card">'+
-      '<div class="card-title"><span>结果卡片（长按图片可保存）</span></div>'+
-      '<img class="card-preview" id="card-preview" alt="人格原型结果卡片" />'+
-      '<p class="preview-tip">安卓手机若无法直接下载，长按上方图片即可保存到相册</p>'+
+      '<div class="card-title"><span>结果卡片</span></div>'+
+      '<img class="card-preview" id="card-preview" src="assets/cards/'+a.id+'.png" alt="人格原型结果卡片" />'+
+      '<p class="preview-tip">长按图片可保存到相册；若浏览器不支持，点下方查看大图后截图</p>'+
+      '<button class="btn btn-ghost" id="btn-view-card" style="margin-top:10px">查看大图</button>'+
     '</div>'+
 
     '<div class="result-actions">'+
@@ -796,13 +820,10 @@ function renderResult(){
     '</div>'+
     '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
 
-  /* 预生成卡片并填入预览图，供安卓长按保存 */
-  try{
-    cardCanvas = drawCard();
-    const prev = $("card-preview");
-    if(prev) prev.src = cardCanvas.toDataURL("image/png");
-  }catch(e){}
+  /* 预生成动态完整卡片供下载；预览图使用静态形象卡 */
+  try{ cardCanvas = drawCard(); }catch(e){}
 
+  $("btn-view-card").addEventListener("click", ()=> openLightbox(a.id));
   $("btn-retry").addEventListener("click", ()=>{
     answers = new Array(QUESTIONS.length).fill(null);
     current = 0;
@@ -922,6 +943,15 @@ function wrapText(ctx, text, x, y, maxW, lh){
 }
 
 let cardCanvas=null;
+
+/* 大屏查看层 */
+function openLightbox(id){
+  const lb=$("lightbox"), img=$("lightbox-img");
+  img.src="assets/cards/"+id+".png";
+  lb.classList.add("open");
+}
+function closeLightbox(){ $("lightbox").classList.remove("open"); }
+
 async function shareResult(){
   const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
   /* 原生绘制，同步生成画布，不依赖异步图片加载 */
@@ -995,6 +1025,8 @@ function copyText(text){
     navigator.clipboard.writeText(text).catch(()=>{});
   }
 }
+$("lightbox-mask").addEventListener("click", closeLightbox);
+$("lightbox-img").addEventListener("click", e=>e.stopPropagation());
 
 /* 刷新后恢复未完成的答题进度 */
 if(answers.some(a=>a!==null)){
