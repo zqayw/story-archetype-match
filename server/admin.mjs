@@ -36,6 +36,8 @@ loadLocalEnv();
 
 const API_BASE = process.env.SAP_API_BASE || "";
 const ADMIN_TOKEN = process.env.SAP_ADMIN_TOKEN || "";
+/* 前端正式线上地址（不含结尾斜杠）；专属链接在此基础上拼 ?code=口令 */
+const FRONT_URL = (process.env.SAP_FRONT_URL || "https://你的静态页地址").replace(/\/+$/, "");
 
 function arg(i){ return process.argv[i] || ""; }
 
@@ -66,8 +68,8 @@ async function main(){
     const note = process.argv.slice(3).join(" ").trim();
     const data = await call("/api/admin/issue", { method: "POST", body: { note } });
     console.log("✅ 新口令：" + data.code);
-    console.log("   发给买家的专属链接（把下面的静态页地址换成你自己的）：");
-    console.log("   https://你的静态页地址/?code=" + data.code);
+    console.log("   发给买家的专属链接：");
+    console.log("   " + FRONT_URL + "/?code=" + data.code);
   }else if(cmd === "ban"){
     const code = arg(3).toUpperCase();
     if(!code){ console.error("用法：node admin.mjs ban <口令>"); process.exit(1); }
@@ -80,8 +82,11 @@ async function main(){
       const tag = e.status === "banned" ? "⛔ 已封禁" : "✅ 有效";
       console.log(`${tag}  ${e.code}${e.note ? "  备注：" + e.note : ""}`);
     });
+  }else if(cmd === "setup-site"){
+    const data = await call("/api/admin/setup-website", { method: "POST", body: {} });
+    console.log("✅ 已开通静态网站托管：桶 " + data.bucket + "，首页 " + data.index + "，404 兜底 " + data.error);
   }else{
-    console.log("可用命令：issue [备注] | ban <口令> | list");
+    console.log("可用命令：issue [备注] | ban <口令> | list | setup-site");
     process.exit(1);
   }
 }

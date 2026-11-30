@@ -25,18 +25,20 @@ const crypto = require('crypto');
 
 const OSS_KEY = process.env.OSS_KEY || 'codes.json';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+// 前端公开桶（静态网站托管配置目标桶），与码表私有桶分开
+const FRONT_BUCKET = process.env.FRONT_BUCKET || 'story-archetype-web';
 
 // 去掉易混淆字符 0 / O / 1 / I
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-function makeClient(context) {
+function makeClient(context, bucket) {
   const cred = (context && context.credentials) || {};
   const region = process.env.OSS_REGION
     || (context && context.region ? 'oss-' + context.region : '')
     || 'oss-cn-hangzhou';
   return new OSS({
     region,
-    bucket: process.env.OSS_BUCKET || '',
+    bucket: bucket || process.env.OSS_BUCKET || '',
     accessKeyId: cred.accessKeyId,
     accessKeySecret: cred.accessKeySecret,
     stsToken: cred.securityToken,
@@ -142,7 +144,7 @@ exports.handler = async (event, context) => {
   }
 
   // ---------- 其余路径先判是否管理路由 ----------
-  const adminRoutes = ['/api/admin/issue', '/api/admin/ban', '/api/admin/list'];
+  const adminRoutes = ['/api/admin/issue', '/api/admin/ban', '/api/admin/list', '/api/admin/setup-website'];
   if (!adminRoutes.includes(path)) {
     return json(404, { ok: false, reason: 'not_found' });
   }
@@ -192,6 +194,13 @@ exports.handler = async (event, context) => {
       createdAt: e.createdAt || null
     }));
     return json(200, { ok: true, list });
+  }
+
+  // 开通/更新前端桶的静态网站托管：默认首页 index.html，未知路径兜底回 index.html（SPA 入口）
+  if (method === 'POST' && path === '/api/admin/setup-website') {
+    const client = makeClient(context, FRONT_BUCKET);
+    await client.putBucketWebsite(FRONT_BUCKET, { index: 'index.html', error: 'index.html' });
+    return json(200, { ok: true, bucket: FRONT_BUCKET, index: 'index.html', error: 'index.html' });
   }
 
   return json(404, { ok: false, reason: 'not_found' });

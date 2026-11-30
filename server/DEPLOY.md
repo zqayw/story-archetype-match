@@ -87,10 +87,17 @@ server/
 3. **正式售卖前**：确认后端校验生效后，清空或删除 `FALLBACK_CODE` 回退码（回退码仅用于未接后端时的本地演示，避免有人绕过后端用固定码进入）。本次已清空。
 4. 前端专属链接格式：`https://你的静态页地址/?code=口令`。
 
-### 静态页国内托管建议
+### 静态页国内托管说明（重要，避免重复踩坑）
 
-- **首选**：把整个前端项目（`index.html` + `assets/`）上传到 OSS，用 OSS **静态网站托管** 功能发布，国内访问稳定；长图与页面同域加载。
-- 也可使用其他国内静态托管/云托管。不建议正式售卖时依赖 GitHub Pages、Vercel、Netlify 等海外默认域名。
+- **OSS 默认 Bucket 域名不能直接在线打开 HTML**：即便在 OSS 配好静态网站托管，访问默认域名（`…oss-cn-beijing.aliyuncs.com`）时，对象响应仍带 `Content-Disposition: attachment` 与 `x-oss-force-download: true`，浏览器会**强制下载 HTML 而不是内联渲染**；阿里云也不单独提供可解析的默认 `oss-website` 子域名。要在 OSS 上在线浏览网页，**必须绑定一个已完成 ICP 备案的自定义域名**（需购买域名 + 实名备案 1–3 周）。
+- **本次正式入口采用豆包在线应用托管**（免备案、国内可访问、外部买家凭链接进入）：应用 `app_17k1jx68vas`，线上地址 `https://tcnbwyblwhdg.doubao.link/app/app_17k1jx68vas`，可见范围已设为外部可凭链接访问。后端 CORS 为 `Access-Control-Allow-Origin: *`，跨域直连不受限。
+- 前端项目仍保留在 OSS 公开桶 `story-archetype-web` 作为备用/备份；若日后买了备案域名，可再把该域名 CNAME 到 OSS 桶走静态托管。
+- 不建议正式售卖时依赖 GitHub Pages、Vercel、Netlify、Cloudflare 等海外默认域名（国内手机常被污染或打不开）。
+
+### 后端新增的托管配置路由
+
+- `POST /api/admin/setup-website`：受 `X-Admin-Token` 保护，复用函数角色凭证调用 OSS `putBucketWebsite`，为前端桶开通静态网站托管（默认首页 `index.html`、404 兜底 `index.html`）。前端桶名可用环境变量 `FRONT_BUCKET` 覆盖，默认 `story-archetype-web`。
+- 卖家脚本对应命令：`node admin.mjs setup-site`（详见第七节）。
 
 ## 七、日常运营命令（卖家本地执行）
 
@@ -115,6 +122,9 @@ node admin.mjs list
 
 # 封禁某个口令（泄露 / 退款 / 争议订单）
 node admin.mjs ban ABCD2345
+
+# 为前端桶开通/更新 OSS 静态网站托管（默认首页、404 兜底均为 index.html）
+node admin.mjs setup-site
 ```
 
 ## 八、常见问题
@@ -131,3 +141,5 @@ node admin.mjs ban ABCD2345
 - **OSS 写入必须传 Buffer**：`ali-oss` 的 `client.put(name, file)` 若第二参传 JSON 字符串，会被当作本地文件路径去 `stat`，报 `ENOENT`；需传 `Buffer.from(json, 'utf8')`，并带 `mime` 头。
 - **本地浏览器访问后端报 `Failed to fetch`**：命令行（curl / PowerShell）能通但内置自动化浏览器不通时，多为本机浏览器代理 / 网络分流问题，不是接口故障；换真机或正常浏览器、线上托管后复测。后端返回的 CORS 头为 `Access-Control-Allow-Origin: *`。
 - **码表清空**：正式售卖前把 OSS 根目录 `codes.json` 覆盖为 `{"codes": {}}`；临时自测码用完及时 `ban` 或清空表，避免留下有效口令。
+- **静态托管开通走后端代理**：当前 RAM 用户没有单独 AccessKey，`setup-website` 路由复用 FC 函数已绑定的 `StoryArchetypeFcRole` 角色临时凭证（`context.credentials`）代调 OSS `putBucketWebsite`；代码里不写 AccessKey，也无需新建 RAM 用户。
+- **OSS 默认域名强制下载**：默认 Bucket 域名访问 HTML 会带 `Content-Disposition: attachment`，浏览器下载不渲染；在线浏览必须绑已备案自定义域名。本次正式前端入口走豆包应用托管，OSS 桶仅作备用。
