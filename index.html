@@ -825,20 +825,21 @@ function drawCard(){
   ctx.fillStyle="#171330"; ctx.fill();
   ctx.strokeStyle="#c9a35a"; ctx.lineWidth=1.5; ctx.stroke();
 
-  /* 用内嵌 SVG 画到 canvas：离屏 SVG 序列化 → Image */
-  const svg = new XMLSerializer().serializeToString(
-    (new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'+glyphSVG(a.id,120).replace(/^<svg[^>]*>|<\/svg>$/g,"")+'</svg>',"text/xml")).documentElement
-  );
-  const img = new Image();
-  const svgUrl = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  /* 中央日月符号（原生 2D 绘制，不引入外部图片，避免 canvas 被污染） */
+  const cx=W/2, cy=360, r=110;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle="#241d44"; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  ctx.fillStyle="#c9a35a"; ctx.fillRect(cx-r,cy-r,r,r*2);
+  ctx.restore();
+  /* 左太阳 */
+  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,16,0,Math.PI*2); ctx.fillStyle="#171330"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,7,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill();
+  /* 右月牙 */
+  ctx.beginPath(); ctx.arc(cx+r*0.5,cy,12,0,Math.PI*2); ctx.fillStyle="#ecd294"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+r*0.5+4,cy,11,0,Math.PI*2); ctx.fillStyle="#241d44"; ctx.fill();
 
-  const drawAfter = ()=>{
-    ctx.drawImage(img, W/2-90, 270, 180, 180);
-    paintCardText(ctx, W, H, a, top, pct);
-  };
-  img.onload = drawAfter;
-  img.onerror = drawAfter;
-  img.src = svgUrl;
+  paintCardText(ctx, W, H, a, top, pct);
   return cv;
 }
 
@@ -905,32 +906,47 @@ function wrapText(ctx, text, x, y, maxW, lh){
 }
 
 let cardCanvas=null;
-function shareResult(){
-  cardCanvas = drawCard();
-  /* 等 SVG 异步绘制后再分享/下载 */
-  setTimeout(async ()=>{
-    const blob = await new Promise(r=>cardCanvas.toBlob(r,"image/png"));
-    const file = new File([blob], "story-archetype-"+lastResult.top.archetype.id+".png", { type:"image/png" });
-    const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
+async function shareResult(){
+  const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
+  /* 原生绘制，同步生成画布，不依赖异步图片加载 */
+  try{
+    cardCanvas = drawCard();
+  }catch(err){
+    toast("卡片生成失败，请重试");
+    return;
+  }
 
-    if(navigator.canShare && navigator.canShare({ files:[file] })){
-      try{
-        await navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
-        return;
-      }catch(e){ if(e.name==="AbortError") return; }
-    }
-    /* 降级：保存图片 + 复制文案 */
-    downloadCard();
-    copyText(shareText);
-    toast("结果卡片已保存，文案已复制");
-  }, 180);
+  /* 优先走系统分享（需 File 构造且 canShare 通过） */
+  if(navigator.canShare && typeof File!=="undefined"){
+    try{
+      const blob = await new Promise(resolve=>cardCanvas.toBlob(resolve,"image/png"));
+      if(blob){
+        const file = new File([blob], "story-archetype-"+lastResult.top.archetype.id+".png", { type:"image/png" });
+        if(navigator.canShare({ files:[file] })){
+          await navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
+          return;
+        }
+      }
+    }catch(e){ if(e.name==="AbortError") return; }
+  }
+  /* 降级：保存图片 + 复制文案 */
+  downloadCard();
+  copyText(shareText);
+  toast("结果卡片已保存，文案已复制");
 }
 
 function downloadCard(){
-  const a=document.createElement("a");
-  a.href=cardCanvas.toDataURL("image/png");
-  a.download="故事人格原型-"+lastResult.top.archetype.name+".png";
-  document.body.appendChild(a); a.click(); a.remove();
+  try{
+    const url = cardCanvas.toDataURL("image/png");
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="story-archetype-"+lastResult.top.archetype.id+".png";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>a.remove(),100);
+  }catch(err){
+    toast("当前浏览器无法保存图片，可长按页面截图");
+  }
 }
 
 function copyText(text){
