@@ -31,8 +31,11 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function makeClient(context) {
   const cred = (context && context.credentials) || {};
+  const region = process.env.OSS_REGION
+    || (context && context.region ? 'oss-' + context.region : '')
+    || 'oss-cn-hangzhou';
   return new OSS({
-    region: process.env.OSS_REGION || 'oss-cn-hangzhou',
+    region,
     bucket: process.env.OSS_BUCKET || '',
     accessKeyId: cred.accessKeyId,
     accessKeySecret: cred.accessKeySecret,
@@ -79,13 +82,20 @@ function genCode() {
 }
 
 function getMethod(event) {
-  return event.httpMethod || (event.requestContext && event.requestContext.httpMethod) || 'GET';
+  return event.httpMethod
+    || (event.requestContext && event.requestContext.http && event.requestContext.http.method)
+    || (event.requestContext && event.requestContext.httpMethod)
+    || 'GET';
 }
 function getPath(event) {
-  return event.path || (event.requestContext && event.requestContext.path) || '/';
+  return event.rawPath
+    || event.path
+    || (event.requestContext && event.requestContext.http && event.requestContext.http.path)
+    || (event.requestContext && event.requestContext.path)
+    || '/';
 }
 function getQuery(event) {
-  return event.queryStringParameters || {};
+  return event.queryParameters || event.queryStringParameters || {};
 }
 function readBody(event) {
   if (!event.body) return {};
@@ -94,6 +104,10 @@ function readBody(event) {
 }
 
 exports.handler = async (event, context) => {
+  if (typeof event === 'string') {
+    try { event = JSON.parse(event); } catch (e) { event = {}; }
+  }
+  event = event || {};
   const method = getMethod(event);
   if (method === 'OPTIONS') return json(204, {});
 

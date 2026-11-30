@@ -17,8 +17,9 @@
 server/
 ├── index.js        # FC 函数入口：校验 / 发码 / 封禁 / 列表
 ├── package.json    # 依赖（ali-oss）
-├── codes.json      # 初始空码表（上传到 OSS）
+├── codes.json      # 初始空码表（上传到 OSS，不打进函数包）
 ├── admin.mjs       # 卖家本地命令行：发码 / 封禁 / 列表
+├── deploy.zip      # 已打好的函数代码包（含依赖，直接上传 FC）
 └── DEPLOY.md       # 本手册
 ```
 
@@ -33,27 +34,27 @@ server/
 
 ## 四、创建 FC 函数并上传代码
 
-1. 控制台开通 **函数计算 FC**，创建函数：
-   - 运行环境选 **Node.js**（内置运行时，版本选当前 LTS）。
-   - 触发方式先选「HTTP 触发器」（后面第五步再核对配置）。
-2. **打包代码**（在本地 `server` 目录执行）：
-   ```bash
-   npm install --no-audit --no-fund
-   ```
-   把 `index.js`、`package.json`、`node_modules` 一起打成 zip（`codes.json` 不用打进函数包，它在 OSS 里）。
-3. 在函数代码页选择「**上传代码包**」，上传这个 zip。
+1. 控制台开通 **函数计算 FC**，地域选得和 OSS **同一地域**（如华东 1 · 杭州）。
+2. **创建函数**：
+   - 创建方式选「从零开始创建」/「事件函数」。
+   - 运行环境（运行时）选 **Node.js 18 或 20**（内置运行时）。
+   - 触发器类型先选 **HTTP 触发器**（认证方式见第五步）。
+   - 函数名可自取，如 `story-access`。
+3. **上传代码包**：本地已打好 `server/deploy.zip`（含 `index.js`、`package.json`、依赖 `node_modules`），在函数代码页选择「**上传代码包**」直接上传这个 zip 即可，无需自己执行 `npm install`。
+   - 若以后改了后端代码，重新在 `server` 目录执行 `npm install` 后重新打包 zip 再上传。
 4. **配置环境变量**（函数配置 → 环境变量）：
 
    | 变量名 | 填写内容 |
    | --- | --- |
-   | `OSS_REGION` | OSS 地域，如 `oss-cn-hangzhou` |
+   | `OSS_REGION` | OSS 地域代码，如杭州 `oss-cn-hangzhou`、上海 `oss-cn-shanghai`、深圳 `oss-cn-shenzhen` |
    | `OSS_BUCKET` | 上一步的 Bucket 名称 |
    | `OSS_KEY` | `codes.json`（可留空，默认即此值） |
    | `ADMIN_TOKEN` | 你自己设置的复杂管理员令牌，**不要告诉买家** |
 
-5. **授权函数访问 OSS**：
-   - 在函数的「权限」配置里绑定一个 RAM 角色；该角色需具备对该 Bucket 的读写权限。
-   - 最省事的方式：新建角色并附加系统策略 `AliyunOSSFullAccess`；更严谨可自建自定义策略，只放行该 Bucket 的 `GetObject` / `PutObject`。
+5. **授权函数访问 OSS**（函数角色 / RAM 角色）：
+   1. 打开 **RAM 控制台 → 角色 → 创建角色**；可信主体类型选「云服务」，信任主体选 **函数计算 / FC**，角色名如 `fc-oss-role`。
+   2. 进入该角色 → **新增授权**，勾选系统策略 **`AliyunOSSFullAccess`** 并确认（更严谨可自建自定义策略，只放行该 Bucket 的 `GetObject` / `PutObject`）。
+   3. 回到 **FC 控制台 → 函数详情 → 配置 → 权限**，函数角色选择刚创建的 `fc-oss-role`，保存并**部署**。
    - 函数代码通过 `context.credentials` 取该角色的临时凭证访问 OSS，**代码里不写 AccessKey**。
    - 如控制台界面与上述名称有出入，以阿里云 FC / RAM 官方文档当前界面为准。
 
