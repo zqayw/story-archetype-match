@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#171330">
 <title>你的故事人格原型 · Story Archetype Match</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171330'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23c9a35a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23a6323f'/%3E%3C/svg%3E">
-<meta name="description" content="一场安静而有揭示感的互动测试：15 道生活情境题，映射出属于你的故事人格原型。娱乐性互动内容，非专业心理诊断。">
+<meta name="description" content="一场安静而有揭示感的互动测试：30 道生活情境题，映射出属于你的故事人格原型。娱乐性互动内容，非专业心理诊断。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
 /* ============ 基础与变量 ============ */
@@ -168,6 +168,8 @@ body{
 .trait-item{display:flex;gap:10px;font-size:14px;line-height:1.6}
 .trait-item::before{content:"·";color:var(--gold);font-weight:700;flex:none}
 .trait-item span{display:block}
+.icons-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.icon-chip{font-size:12px;color:var(--gold-soft);background:rgba(201,163,90,.10);border:1px solid var(--line-soft);border-radius:999px;padding:6px 12px;line-height:1.4}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mini-card{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
 .mini-card h4{font-size:13px;color:var(--gold-soft);margin-bottom:8px;font-weight:500}
@@ -219,7 +221,7 @@ body{
         <div class="brand-tag">Story Archetype</div>
       </div>
     </div>
-    <div class="topbar-pill">12 种原型</div>
+    <div class="topbar-pill">Archetype</div>
   </header>
 
   <!-- ============ 封面 ============ -->
@@ -237,11 +239,11 @@ body{
       </div>
       <div class="cover-eyebrow">The Archetype Match</div>
       <h1 class="cover-title">你的故事<br><em>人格原型</em></h1>
-      <p class="cover-sub">你带着光出发，也藏着影子——15 道生活情境题，安静地把它们映射成一个属于你的原型。</p>
+      <p class="cover-sub">你带着光出发，也藏着影子——30 道生活情境题，安静地把它们映射成一个属于你的原型。</p>
       <div class="cover-meta">
-        <span><i class="dot"></i><span>15 道情境</span></span>
+        <span><i class="dot"></i><span>30 道情境</span></span>
         <span><i class="dot"></i><span>6 个维度</span></span>
-        <span><i class="dot"></i><span>12 种原型</span></span>
+        <span><i class="dot"></i><span>20 种原型</span></span>
       </div>
       <button class="btn btn-primary" id="btn-start">开始测试</button>
       <div class="cover-price">完整原型报告 · 参考定价 ¥1.99 起</div>
@@ -254,7 +256,7 @@ body{
     <div class="quiz-head">
       <div class="quiz-progress">
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-        <div class="progress-num" id="progress-num">1 / 15</div>
+        <div class="progress-num" id="progress-num">1 / 30</div>
       </div>
     </div>
     <div class="quiz-scene">
@@ -279,6 +281,8 @@ body{
   <img src="assets/long/torch.png" alt=""><img src="assets/long/tide.png" alt=""><img src="assets/long/starpath.png" alt=""><img src="assets/long/lamp.png" alt="">
   <img src="assets/long/rider.png" alt=""><img src="assets/long/hollow.png" alt=""><img src="assets/long/hearth.png" alt=""><img src="assets/long/builder.png" alt="">
   <img src="assets/long/prism.png" alt=""><img src="assets/long/strategist.png" alt=""><img src="assets/long/herald.png" alt=""><img src="assets/long/diver.png" alt="">
+  <img src="assets/long/scholar.png" alt=""><img src="assets/long/marshal.png" alt=""><img src="assets/long/aesthete.png" alt=""><img src="assets/long/ranger.png" alt="">
+  <img src="assets/long/keeper.png" alt=""><img src="assets/long/reformer.png" alt=""><img src="assets/long/preacher.png" alt=""><img src="assets/long/artisan.png" alt="">
 </div>
 
 <!-- 大屏查看层 -->
@@ -292,7 +296,7 @@ body{
 
 <script>
 /* ==================================================================
-   数据区：6 维度 / 15 题 / 12 原型
+   数据区：6 维度 / 30 题 / 20 原型
    扩展方法见 README.md：增题在 QUESTIONS 追加，增原型在 ARCHETYPES 追加
 ================================================================== */
 
@@ -458,6 +462,156 @@ const QUESTIONS = [
       { text:"看见了更多以前不知道的世界", score:{ curios:2, inside:1 } },
       { text:"内心更安定，知道自己要什么", score:{ inside:2, steady:1 } }
     ]
+  },
+  {
+    context:"职场发言",
+    question:"会议上需要你表达观点，你更可能？",
+    options:[
+      { text:"主动争取发言，把想法讲得有感染力", score:{ bold:1, drive:1 } },
+      { text:"先想清楚，被点到时有条理地说", score:{ steady:1, inside:1 } },
+      { text:"用数据和案例支撑自己的观点", score:{ curios:1, steady:1 } },
+      { text:"顾及在场人的感受，措辞留余地", score:{ warm:1, inside:1 } }
+    ]
+  },
+  {
+    context:"充电方式",
+    question:"热闹社交一天后，你通常怎么恢复精力？",
+    options:[
+      { text:"回到独处空间，安静待着", score:{ inside:2 } },
+      { text:"和最亲近的人小聚一会儿", score:{ warm:2 } },
+      { text:"出门活动一下，换个环境", score:{ bold:1, curios:1 } },
+      { text:"把积压的事一件件清掉", score:{ steady:1, drive:1 } }
+    ]
+  },
+  {
+    context:"旅行偏好",
+    question:"安排一次旅行，你更想要哪种？",
+    options:[
+      { text:"随性走，随时被新鲜事物吸引", score:{ curios:1, bold:1 } },
+      { text:"行程稳妥，住得舒服、节奏可控", score:{ steady:2 } },
+      { text:"和同伴一起，路上互相照应", score:{ warm:2 } },
+      { text:"独自出发，按自己的节奏探索", score:{ inside:1, curios:1 } }
+    ]
+  },
+  {
+    context:"意见被否",
+    question:"你的方案被别人否定了，你通常？",
+    options:[
+      { text:"当场反驳，坚持自己的判断", score:{ bold:2, drive:1 } },
+      { text:"先听完理由，回去再权衡", score:{ steady:1, inside:1 } },
+      { text:"换个角度重新论证自己的想法", score:{ curios:1, bold:1 } },
+      { text:"顾及对方情绪，避免正面冲突", score:{ warm:2 } }
+    ]
+  },
+  {
+    context:"消费选择",
+    question:"买一件较贵的东西，你最看重？",
+    options:[
+      { text:"实用、耐用、长期划算", score:{ steady:2, drive:1 } },
+      { text:"好看、有设计感和氛围", score:{ curios:1, warm:1 } },
+      { text:"能不能带来新鲜体验", score:{ bold:1, curios:1 } },
+      { text:"是不是自己真心喜欢，不在意别人眼光", score:{ inside:2 } }
+    ]
+  },
+  {
+    context:"学习新技能",
+    question:"学一项全新技能，你倾向？",
+    options:[
+      { text:"先上手练，在实践里摸索", score:{ bold:1, drive:1 } },
+      { text:"找教程系统学，打好基础", score:{ curios:2, steady:1 } },
+      { text:"找人一起学，互相督促", score:{ warm:1, drive:1 } },
+      { text:"自己琢磨，按节奏慢慢消化", score:{ inside:2, curios:1 } }
+    ]
+  },
+  {
+    context:"团队分工",
+    question:"接手一个新团队，你先做什么？",
+    options:[
+      { text:"明确目标和分工，推动执行", score:{ drive:2, steady:1 } },
+      { text:"了解每个人的特点和状态", score:{ warm:2, inside:1 } },
+      { text:"收集信息，梳理流程和可能性", score:{ curios:2, steady:1 } },
+      { text:"先观察一阵，摸清人际和规则", score:{ inside:2 } }
+    ]
+  },
+  {
+    context:"热闹场合",
+    question:"身处人多热闹的场合，你内心？",
+    options:[
+      { text:"享受其中，主动带动气氛", score:{ bold:1, warm:1 } },
+      { text:"待在熟悉的小圈子里聊天", score:{ warm:1, inside:1 } },
+      { text:"观察周围，留意有趣的人和事", score:{ curios:1, inside:1 } },
+      { text:"想早点离开，回到安静处", score:{ inside:2, steady:1 } }
+    ]
+  },
+  {
+    context:"做计划",
+    question:"面对一段较长的时间，你习惯？",
+    options:[
+      { text:"列好计划，按步骤稳步推进", score:{ steady:2, drive:1 } },
+      { text:"留足弹性，跟着兴趣和变化走", score:{ curios:1, bold:1 } },
+      { text:"围绕想陪伴的人安排生活", score:{ warm:2, steady:1 } },
+      { text:"先想清楚自己要什么，再定安排", score:{ inside:2, curios:1 } }
+    ]
+  },
+  {
+    context:"收到批评",
+    question:"收到比较直接的批评，你第一反应？",
+    options:[
+      { text:"辩解或反击，维护自己", score:{ bold:2, drive:1 } },
+      { text:"冷静记下，回去复盘改进", score:{ steady:2, inside:1 } },
+      { text:"琢磨对方话里的合理成分", score:{ curios:1, inside:1 } },
+      { text:"在意对方态度，情绪先受影响", score:{ warm:1, inside:1 } }
+    ]
+  },
+  {
+    context:"业余爱好",
+    question:"业余时间你最容易投入什么？",
+    options:[
+      { text:"能做出成果、看到进步的事", score:{ drive:1, curios:1 } },
+      { text:"能和人一起参与的活动", score:{ warm:2 } },
+      { text:"安静的阅读、创作或思考", score:{ inside:2, curios:1 } },
+      { text:"刺激、有挑战的运动或冒险", score:{ bold:2, curios:1 } }
+    ]
+  },
+  {
+    context:"别人求助",
+    question:"身边人遇到难处找你帮忙，你会？",
+    options:[
+      { text:"直接给办法，帮他把事解决", score:{ drive:1, steady:1 } },
+      { text:"先陪着听他把情绪说出来", score:{ warm:2, inside:1 } },
+      { text:"帮他分析不同选择的利弊", score:{ curios:1, steady:1 } },
+      { text:"默默帮上一把，不多声张", score:{ inside:1, warm:1 } }
+    ]
+  },
+  {
+    context:"理想环境",
+    question:"哪种环境最能让你安心做事？",
+    options:[
+      { text:"秩序井然、规则清晰的空间", score:{ steady:2 } },
+      { text:"有美感、氛围松弛的环境", score:{ warm:1, curios:1 } },
+      { text:"能接触新信息、新想法的地方", score:{ curios:2, bold:1 } },
+      { text:"安静不被打扰，能独处的角落", score:{ inside:2 } }
+    ]
+  },
+  {
+    context:"回望经历",
+    question:"回顾自己走过的路，你最认同？",
+    options:[
+      { text:"靠主动争取，一步步走到今天", score:{ drive:2, bold:1 } },
+      { text:"因为身边人的陪伴才走得稳", score:{ warm:2, steady:1 } },
+      { text:"不断见识新事物，眼界变宽", score:{ curios:2, inside:1 } },
+      { text:"内心逐渐成熟，越来越了解自己", score:{ inside:2, steady:1 } }
+    ]
+  },
+  {
+    context:"未来想象",
+    question:"想象三年后的自己，你更期待？",
+    options:[
+      { text:"做出有分量的成绩或作品", score:{ drive:2, steady:1 } },
+      { text:"拥有温暖稳定的亲密关系", score:{ warm:2, inside:1 } },
+      { text:"体验过更多新鲜和未知", score:{ curios:2, bold:1 } },
+      { text:"内心从容，清楚自己的方向", score:{ inside:2, steady:1 } }
+    ]
   }
 ];
 
@@ -472,7 +626,8 @@ const ARCHETYPES = [
     strength:"行动力与号召力是你的天然优势：你能在混乱里先定方向，把模糊的想法变成具体的步骤，身边人容易被你的笃定带动。",
     blind:"有时推进过快，会忽略他人尚未准备好的情绪；当结果不如预期，也容易把压力独自扛下。",
     pressure:"压力越大越倾向亲自上手，用行动压住焦虑；若连续受挫，会转为强硬、听不进不同意见。",
-    relation:"和稳健、细腻的类型互补最好；你欣赏敢说真话的人，对反复拖延、只说不做的节奏容易失去耐心。"
+    relation:"和稳健、细腻的类型互补最好；你欣赏敢说真话的人，对反复拖延、只说不做的节奏容易失去耐心。",
+    icons:["圣女贞德","丘吉尔","曼德拉","孙策","普罗米修斯","拿破仑"]
   },
   {
     id:"tide", name:"潮汐织暖者", sub:"用温度把人与人慢慢织在一起",
@@ -482,7 +637,8 @@ const ARCHETYPES = [
     strength:"你天生擅长建立信任与联结：让人觉得被听见、被理解，团队里的松动和隔阂往往由你一点点弥合。",
     blind:"过度顾及他人时容易委屈自己；不擅长拒绝，情绪积压到一定程度才突然退缩。",
     pressure:"压力下先沉默消化，再试着安抚别人；长期被索取温暖后，会需要一段独处时间来回血。",
-    relation:"你和开放、真诚的类型相处最舒服；边界模糊、习惯单方面倾诉的关系，会持续消耗你。"
+    relation:"你和开放、真诚的类型相处最舒服；边界模糊、习惯单方面倾诉的关系，会持续消耗你。",
+    icons:["特蕾莎修女","冰心","薛宝钗","三毛","维纳斯","杨绛"]
   },
   {
     id:"starpath", name:"星轨探路人", sub:"沿着好奇走向未知边界的人",
@@ -492,7 +648,8 @@ const ARCHETYPES = [
     strength:"想象力与探索欲是你的亮点：你能为局面打开新的可能性，把旧问题问出新的解法，让身边充满新鲜空气。",
     blind:"兴趣宽泛时容易浅尝辄止；想法很多，落地和收尾常常需要别人推一把。",
     pressure:"压力下会先用逃避式的好奇分散注意力，若必须落地，才强迫自己收敛聚焦。",
-    relation:"你需要留有空间、不黏人的同伴；节奏刻板、反复否定新想法的环境会让你很快倦怠。"
+    relation:"你需要留有空间、不黏人的同伴；节奏刻板、反复否定新想法的环境会让你很快倦怠。",
+    icons:["达尔文","凡尔纳","孙悟空","伊卡洛斯","马可·波罗","苏珊·桑塔格"]
   },
   {
     id:"lamp", name:"磐岸守灯人", sub:"在岸边把灯一直留着的人",
@@ -502,7 +659,8 @@ const ARCHETYPES = [
     strength:"你的可靠本身就是力量：秩序感、耐心和责任感让你成为团队里的压舱石，事情交到你手里容易让人安心。",
     blind:"面对突变适应偏慢，可能因固守规则而错过机会；不擅长主动表达需求，容易被安排过多琐事。",
     pressure:"压力下会加倍依靠流程和清单稳住自己；若秩序被持续打乱，会变得紧绷、抗拒变化。",
-    relation:"你和情绪稳定、说话算数的人相处长久；节奏激进、频繁变卦的关系会让你长期不安。"
+    relation:"你和情绪稳定、说话算数的人相处长久；节奏激进、频繁变卦的关系会让你长期不安。",
+    icons:["张桂梅","白求恩","山姆卫斯","赫斯提亚","许三多","守林人"]
   },
   {
     id:"rider", name:"野径迎风者", sub:"迎着风往没路的地方走的人",
@@ -512,7 +670,8 @@ const ARCHETYPES = [
     strength:"你有破局的锐气：敢于在所有人犹豫时迈出第一步，打破僵局、挑战惯性，把看似不可能的事先做成样子。",
     blind:"容易冲动决策，事后才补细节；说话直接可能伤人，对琐碎的耐心不足。",
     pressure:"压力下第一反应是对抗或突围，硬碰硬；若发现硬闯无效，会迅速失去耐性并想退出。",
-    relation:"你欣赏同样爽快、有底气的人；过度敏感、反复纠缠或要求你时刻顾及情绪的相处方式，会让你想逃离。"
+    relation:"你欣赏同样爽快、有底气的人；过度敏感、反复纠缠或要求你时刻顾及情绪的相处方式，会让你想逃离。",
+    icons:["项羽","霍去病","鲁智深","阿喀琉斯","凯鲁亚克","武松"]
   },
   {
     id:"hollow", name:"幽谷静思者", sub:"在安静深处听见自己回声的人",
@@ -522,7 +681,8 @@ const ARCHETYPES = [
     strength:"内省与深度是你的天赋：你能沉到事情的底部，看见表面之下的脉络，产出经过沉淀的、有分量的判断。",
     blind:"想得多、说得少，容易被误以为冷漠；在需要即时表态的场合会显得退缩，想法常被别人抢先。",
     pressure:"压力下先缩回自己的世界反复咀嚼，对外减少回应；长期被打扰会出现明显的情绪内耗。",
-    relation:"你需要尊重沉默、不追问的伙伴；过度喧闹、时刻要回应的社交会透支你。"
+    relation:"你需要尊重沉默、不追问的伙伴；过度喧闹、时刻要回应的社交会透支你。",
+    icons:["村上春树","简·爱","海德格尔","塞壬","钱钟书","叔本华"]
   },
   {
     id:"hearth", name:"炉火归巢者", sub:"把寻常日子焐出温度的人",
@@ -532,7 +692,8 @@ const ARCHETYPES = [
     strength:"你擅长经营归属感：把日常细节照顾妥当，让亲近的人感到踏实被爱，是你能给予他人最持久的礼物。",
     blind:"为维持安稳可能回避必要的冲突；自我成长常被家庭和他人的需求排在后面。",
     pressure:"压力下先把身边人安顿好，自己的烦恼往后放；长期付出得不到回应时，会默默累积委屈。",
-    relation:"你和念旧、稳定、愿意共同经营日常的人契合；飘忽不定、只索取不回馈的关系会让你疲惫。"
+    relation:"你和念旧、稳定、愿意共同经营日常的人契合；飘忽不定、只索取不回馈的关系会让你疲惫。",
+    icons:["丰子恺","沈复","汪曾祺","陆游","归有光","灶神"]
   },
   {
     id:"builder", name:"远山筑城者", sub:"一砖一瓦垒起长远格局的人",
@@ -542,7 +703,8 @@ const ARCHETYPES = [
     strength:"你有把想法建成体系的能力：目标清晰、执行扎实，能在较长周期里持续积累，把地基打得比别人都稳。",
     blind:"对效率低、情绪化的事容忍度有限；容易过于紧绷，忘了留出松弛和意外的空间。",
     pressure:"压力下会更严格地自我管理，用计划消化焦虑；一旦计划失控，会陷入强烈的不确定感。",
-    relation:"你和有目标、能落地的同伴互相认可；只谈情怀不肯做事、频繁打乱规划的合作会让你警惕。"
+    relation:"你和有目标、能落地的同伴互相认可；只谈情怀不肯做事、频繁打乱规划的合作会让你警惕。",
+    icons:["俾斯麦","张居正","苏秦","赫淮斯托斯","诸葛亮","萧何"]
   },
   {
     id:"prism", name:"棱镜折光者", sub:"把一道光折成许多颜色的人",
@@ -552,7 +714,8 @@ const ARCHETYPES = [
     strength:"你拥有跨界的感知力：既能吸收信息，也能转化成有美感、有温度的表达，很适合连接想法与人。",
     blind:"注意力容易被新的吸引带走；面对枯燥重复的执行环节，坚持力会明显下降。",
     pressure:"压力下先通过创作、倾诉或转换视角缓解情绪；若必须直面冲突，会显得回避。",
-    relation:"你需要懂得欣赏你想法、情绪稳定的同伴；冷漠、只讲效率、否定感受的相处环境会让你关闭自己。"
+    relation:"你需要懂得欣赏你想法、情绪稳定的同伴；冷漠、只讲效率、否定感受的相处环境会让你关闭自己。",
+    icons:["苏轼","史湘云","伍尔夫","李清照","李商隐","林徽因"]
   },
   {
     id:"strategist", name:"暗巷执棋者", sub:"在安静处看清全局再落子的人",
@@ -562,7 +725,8 @@ const ARCHETYPES = [
     strength:"你具备冷静的全局感：能在信息不完整时保持审慎，看穿表面博弈，做出经过权衡而不冲动的决策。",
     blind:"过于审慎会错失时机；与人相处时显得有距离感，不容易让人走近。",
     pressure:"压力下不动声色地后撤观察，把情绪压到台面之下；长期思虑过重，容易睡眠和情绪受到影响。",
-    relation:"你欣赏聪明、沉稳、不啰嗦的人；情绪外露、逼迫你立刻表态的关系会让你想要抽身。"
+    relation:"你欣赏聪明、沉稳、不啰嗦的人；情绪外露、逼迫你立刻表态的关系会让你想要抽身。",
+    icons:["司马懿","福尔摩斯","梅长苏","孙膑","陈平","郭嘉"]
   },
   {
     id:"herald", name:"烈焰传声者", sub:"把心里的火说给世界听的人",
@@ -572,7 +736,8 @@ const ARCHETYPES = [
     strength:"你有照亮他人的魅力：真诚而直接的表达能聚拢同频的人，推动事情被看见、被讨论，是天然的传声筒。",
     blind:"情绪上来时容易说得太满；在意他人的反响，被忽略或质疑时会感到受挫。",
     pressure:"压力下更想发声、用表达回应局面；若声音不被听见，会变得急躁或强烈反抗。",
-    relation:"你需要愿意回应、能接住你热情的同伴；冷淡压抑、要求你收起锋芒的环境会让你窒息。"
+    relation:"你需要愿意回应、能接住你热情的同伴；冷淡压抑、要求你收起锋芒的环境会让你窒息。",
+    icons:["鲁迅","宋江","赫尔墨斯","奥普拉","荆轲","瞿秋白"]
   },
   {
     id:"diver", name:"深潜拾贝者", sub:"潜到深处拾起细碎光亮的人",
@@ -582,7 +747,96 @@ const ARCHETYPES = [
     strength:"你有钻研到底的韧性：能在一个方向上不断下潜，积累出别人看不见的细节与洞见，把好奇变成真正的专长。",
     blind:"容易一头扎进自己的领域，忽略人际维护；对缺乏深度的社交和话题兴趣寥寥。",
     pressure:"压力下先钻进研究或具体任务里寻找掌控感；被要求在不熟悉的领域快速表现时，会不安。",
-    relation:"你和同样有钻研精神、尊重你独处空间的人相处得来；浮于表面、频繁寒暄的圈子会消耗你。"
+    relation:"你和同样有钻研精神、尊重你独处空间的人相处得来；浮于表面、频繁寒暄的圈子会消耗你。",
+    icons:["陈景润","法布尔","尼摩船长","俄耳甫斯","华罗庚","阿基米德"]
+  },
+  {
+    id:"scholar", name:"明师启智者", sub:"在繁芜中点亮方向的引路人",
+    glyph:"scholar",
+    vector:{ drive:0, warm:1, curios:3, steady:2, bold:0, inside:2 },
+    traits:["喜欢追问事物背后的原理，不满足于结论。","说话留有余地，习惯先听完再判断。","愿意把想明白的道理讲给别人听。"],
+    strength:"你有提炼智慧的能力：能从复杂经验里沉淀出清晰的见解，既看得深，也愿意引导他人，是身边人信服的引路人。",
+    blind:"容易因过度思考而延迟行动；对浅层次的争论缺少耐心，偶尔显得清高。",
+    pressure:"压力下先退到思考里理清脉络，对外减少回应；长期被催促表态时，会感到被打扰。",
+    relation:"你欣赏坦诚、爱思考的人；情绪对立、只争输赢的相处环境会让你保持距离。",
+    icons:["苏格拉底","孔子","王阳明","张良","罗素","雅典娜"]
+  },
+  {
+    id:"marshal", name:"铁铠统帅者", sub:"在千军之前稳住阵脚的掌舵人",
+    glyph:"marshal",
+    vector:{ drive:3, warm:1, curios:0, steady:2, bold:2, inside:0 },
+    traits:["习惯在混乱中先定方向，再下达指令。","抗压能力强，越是重压越能冷静调度。","看重纪律与结果，不喜欢拖泥带水。"],
+    strength:"你有统帅全局的魄力：能在关键时刻扛住压力、统筹各方，把人和资源拧成一股绳，朝着明确目标推进。",
+    blind:"容易忽视他人的情绪与感受；对低效和犹豫容忍度低，强势时不易听进反对意见。",
+    pressure:"压力下亲自坐镇指挥，用纪律和节奏压住局面；若指挥不动，会转为强硬甚至独断。",
+    relation:"你和有执行力、敢担当的人最合得来；优柔寡断、只顾情绪的合作会让你失去耐心。",
+    icons:["凯撒","拿破仑","韩信","曹操","巴顿","阿瑞斯"]
+  },
+  {
+    id:"aesthete", name:"丹青咏怀者", sub:"把心底感受酿成美的表达者",
+    glyph:"aesthete",
+    vector:{ drive:0, warm:2, curios:3, steady:1, bold:0, inside:2 },
+    traits:["对色彩、旋律、文字里的细节格外敏感。","习惯用创作或表达来安放内心情绪。","富有共情力，容易被作品和故事打动。"],
+    strength:"你有感知美、转化美的天赋：能把细腻的情绪和观察变成动人的表达，让旁人通过你的视角重新感受世界。",
+    blind:"情绪起伏时容易影响状态；面对务实枯燥的事务缺乏耐力，想法常停留在感受层面。",
+    pressure:"压力下通过创作、欣赏美或倾诉来舒缓；若被要求直接硬碰硬，会本能地回避。",
+    relation:"你需要懂得欣赏你感受、情绪稳定的同伴；冷漠功利、否定美感的环境会让你关闭自己。",
+    icons:["梵高","王羲之","林黛玉","缪斯","里尔克","王尔德"]
+  },
+  {
+    id:"ranger", name:"云踪游侠者", sub:"踏过旷野去见远方的漂泊者",
+    glyph:"ranger",
+    vector:{ drive:2, warm:0, curios:3, steady:0, bold:2, inside:0 },
+    traits:["向往远方，对没走过的路充满好奇。","行动快，愿意为自由和新鲜承担风险。","讨厌被固定身份和琐碎规则束缚。"],
+    strength:"你有浪迹远方的锐气：敢离开熟悉的安全区，在未知里积累见闻与胆识，走到哪里都能开出一条新路。",
+    blind:"容易三分钟热度，难以长期扎根；对承诺和稳定性不够重视，独处与深耕是你的短板。",
+    pressure:"压力下第一反应是离开或转移方向，换个环境喘息；若被困在原地，会变得焦躁不安。",
+    relation:"你欣赏洒脱、不黏人的同伴；过度依赖、反复牵绊或要求你安定下来的关系，会让你想逃。",
+    icons:["张骞","徐霞客","哥伦布","令狐冲","李白","奥德赛"]
+  },
+  {
+    id:"keeper", name:"慈灯渡人者", sub:"在别人难处时留下一盏灯的人",
+    glyph:"keeper",
+    vector:{ drive:0, warm:3, curios:0, steady:2, bold:0, inside:2 },
+    traits:["习惯性留意身边人是否需要帮助。","有耐心，愿意陪伴他人走过艰难阶段。","内心宽厚，很少主动与人争长短。"],
+    strength:"你有渡人向善的温度：稳定而体贴，能在他人脆弱时给予依靠，用长期的照护和善意让人感到被托住。",
+    blind:"容易把别人的重担扛到自己身上；不擅长为自己争取，付出久了会默默累积委屈。",
+    pressure:"压力下先安顿好需要照顾的人，自己的需求放在后面；长期被索取善意后，需要独处来回血。",
+    relation:"你和善良、懂得回馈的人相处长久；只懂索取、把你的付出当成理所当然的关系，会慢慢耗干你。",
+    icons:["南丁格尔","李时珍","林巧稚","观音菩萨","特蕾莎修女","关羽"]
+  },
+  {
+    id:"reformer", name:"破局革新者", sub:"推倒旧墙再立新房的造局者",
+    glyph:"reformer",
+    vector:{ drive:3, warm:0, curios:2, steady:1, bold:2, inside:0 },
+    traits:["对陈旧不合理的现状忍耐力很低。","敢打破惯例，提出颠覆性的新方案。","看重大局和长远，不拘泥于细枝末节。"],
+    strength:"你有破旧立新的魄力：能看穿旧秩序的局限，推动规则和方式的变革，把看似顽固的局面撬开一条新路。",
+    blind:"变革中容易忽略既得利益者的感受；行动激进时可能跳过细节，为新方案埋下隐患。",
+    pressure:"压力下更想主动出手改造局面，用变革回应困境；若变革受阻，会变得固执并强行推进。",
+    relation:"你和有远见、敢突破的人互相认可；墨守成规、事事求稳的合作会让你感到受限。",
+    icons:["商鞅","王安石","乔布斯","哥白尼","马斯克","伽利略"]
+  },
+  {
+    id:"preacher", name:"星火传道士", sub:"为心里的信念燃起火焰的人",
+    glyph:"preacher",
+    vector:{ drive:1, warm:2, curios:2, steady:0, bold:2, inside:0 },
+    traits:["有强烈的信念感，愿意为之发声奔走。","表达富有感召力，能唤起他人共鸣。","对认同的人和事投入得毫无保留。"],
+    strength:"你有点燃他人的热忱：真诚而坚定地传递信念，能聚拢同频的人，推动主张被看见、被相信，是天然的倡导者。",
+    blind:"情绪上来时容易说得过满；在意外界反响，被质疑或冷落时会感到受挫甚至偏激。",
+    pressure:"压力下更想发声、用表达和行动回应局面；若声音不被听见，会变得急躁或强烈反抗。",
+    relation:"你需要愿意回应、能接住你热情的同伴；压抑锋芒、要求你沉默顺从的环境会让你窒息。",
+    icons:["马丁·路德·金","屈原","但丁","耶稣","林肯","闻一多"]
+  },
+  {
+    id:"artisan", name:"拙匠隐者", sub:"在一凿一磨里守住匠心的人",
+    glyph:"artisan",
+    vector:{ drive:0, warm:0, curios:2, steady:2, bold:0, inside:3 },
+    traits:["做事专注，愿意在一件事上反复打磨。","偏好简单清净，不喜欢热闹的应酬。","习惯从手艺和思考里获得踏实感。"],
+    strength:"你有沉潜深耕的定力：能耐住寂寞把一件事做到精细，在安静处积累出扎实的功底与独到的心得。",
+    blind:"对外界机会和人际维护不够主动；面对需要表现和争取的场合容易退缩，想法不易被看见。",
+    pressure:"压力下钻进手头的活计或独处空间寻找安定；被要求在人前快速表现时，会感到局促。",
+    relation:"你和同样踏实、尊重你安静空间的人相处得来；浮于表面、频繁应酬的圈子会持续消耗你。",
+    icons:["鲁班","陶渊明","梭罗","庖丁","代达罗斯","沈从文"]
   }
 ];
 
@@ -724,7 +978,15 @@ function glyphSVG(id, size){
     prism:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 36 L82 76 L38 76 Z" fill="none" stroke="#c9a35a" stroke-width="1.6"/><path d="M60 48 L72 70 L48 70 Z" fill="#c65a66" opacity=".7"/>',
     strategist: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 34 L72 48 L60 62 L48 48 Z" fill="#c9a35a"/><rect x="52" y="62" width="16" height="18" fill="none" stroke="#c65a66" stroke-width="1.6"/>',
     herald: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 30 C70 44 70 60 60 78 C50 60 50 44 60 30 Z" fill="#a6323f"/><path d="M60 40 L60 70" stroke="#c9a35a" stroke-width="1.4"/>',
-    diver:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><ellipse cx="60" cy="62" rx="18" ry="12" fill="none" stroke="#c65a66" stroke-width="1.6"/><circle cx="60" cy="62" r="7" fill="#c9a35a"/>'
+    diver:  '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><ellipse cx="60" cy="62" rx="18" ry="12" fill="none" stroke="#c65a66" stroke-width="1.6"/><circle cx="60" cy="62" r="7" fill="#c9a35a"/>',
+    scholar:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M36 54 L60 44 L84 54 L60 64 Z" fill="none" stroke="#c9a35a" stroke-width="1.4"/><line x1="60" y1="64" x2="60" y2="76" stroke="#c65a66" stroke-width="1.6"/>',
+    marshal:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 36 L78 44 L78 60 L60 76 L42 60 L42 44 Z" fill="#171330" stroke="#c9a35a" stroke-width="1.4"/><circle cx="60" cy="56" r="5" fill="#a6323f"/>',
+    aesthete:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><circle cx="60" cy="60" r="18" fill="none" stroke="#c65a66" stroke-width="1.4"/><circle cx="60" cy="60" r="6" fill="#c9a35a"/>',
+    ranger: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M36 74 L60 42 L84 74" fill="none" stroke="#c65a66" stroke-width="1.8"/><circle cx="60" cy="42" r="5" fill="#c9a35a"/>',
+    keeper: '<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 38 C72 50 72 66 60 78 C48 66 48 50 60 38 Z" fill="#171330" stroke="#c9a35a" stroke-width="1.4"/><circle cx="60" cy="60" r="5" fill="#a6323f"/>',
+    reformer:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><rect x="40" y="42" width="18" height="18" fill="#c9a35a"/><rect x="62" y="58" width="18" height="18" fill="#a6323f"/>',
+    preacher:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><path d="M60 34 L60 78 M38 48 L82 72 M82 48 L38 72" stroke="#c65a66" stroke-width="1.4"/><circle cx="60" cy="60" r="5" fill="#c9a35a"/>',
+    artisan:'<circle cx="60" cy="60" r="42" fill="none" stroke="#c9a35a" stroke-width="1.2"/><rect x="42" y="44" width="16" height="16" fill="#171330" stroke="#c9a35a"/><rect x="62" y="44" width="16" height="16" fill="#c9a35a"/><rect x="42" y="64" width="16" height="16" fill="#a6323f"/><rect x="62" y="64" width="16" height="16" fill="#171330" stroke="#c9a35a"/>'
   };
   return '<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'">'+(G[id]||G.diver)+'</svg>';
 }
@@ -771,6 +1033,7 @@ function renderResult(){
   }).join("");
 
   const traits = a.traits.map(t=>'<div class="trait-item"><span>'+t+'</span></div>').join("");
+  const icons = (a.icons||[]).map(n=>'<span class="icon-chip">'+n+'</span>').join("");
 
   body.innerHTML =
     '<div class="result-hero">'+
@@ -790,6 +1053,11 @@ function renderResult(){
     '<div class="card">'+
       '<div class="card-title"><span>人格特点</span></div>'+
       '<div class="trait-list">'+traits+'</div>'+
+    '</div>'+
+
+    '<div class="card">'+
+      '<div class="card-title"><span>同型参考人物</span></div>'+
+      '<div class="icons-wrap">'+icons+'</div>'+
     '</div>'+
 
     '<div class="two-col">'+
@@ -896,6 +1164,13 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
 }
+
+/* 本地自测钩子（不影响正常使用，便于自动化校验答题与匹配） */
+window.__app = {
+  get answers(){ return answers; },
+  set answers(v){ answers = v; },
+  finish, calcScores, matchArchetypes, ARCHETYPES, QUESTIONS
+};
 </script>
 </body>
 </html>
