@@ -872,10 +872,10 @@ const ARCHETYPES = [
 const STORAGE_KEY = "sap_progress_v1";
 const PASS_KEY = "sap_passcode_ok";
 const CODE_KEY = "sap_code";
-/* 后端校验地址：部署阿里云函数后填触发器公网地址，如 https://xxx.cn-hangzhou.fcapp.run
-   留空则回退到下方演示固定码（仅用于本地/演示；正式售卖务必接上后端并清空回退码） */
-const API_BASE = "";
-const FALLBACK_CODE = "STORY2026";
+/* 后端校验地址：阿里云函数触发器公网地址（不含结尾斜杠） */
+const API_BASE = "https://story-ae-access-sbtelhrvls.cn-beijing.fcapp.run";
+/* 演示固定回退码：正式售卖已清空；仅当 API_BASE 留空时才会用到 */
+const FALLBACK_CODE = "";
 let current = 0;
 let answers = new Array(QUESTIONS.length).fill(null);
 

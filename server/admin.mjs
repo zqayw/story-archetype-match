@@ -17,6 +17,23 @@
  *       发码后把「静态页地址/?code=口令」发给买家即可。
  */
 
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/* 优先用环境变量；缺失时从同目录 local.env 读取（该文件已被 .gitignore 排除，勿提交） */
+function loadLocalEnv(){
+  const p = join(__dirname, 'local.env');
+  if(!existsSync(p)) return;
+  readFileSync(p, 'utf8').split(/\r?\n/).forEach(line=>{
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if(m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  });
+}
+loadLocalEnv();
+
 const API_BASE = process.env.SAP_API_BASE || "";
 const ADMIN_TOKEN = process.env.SAP_ADMIN_TOKEN || "";
 

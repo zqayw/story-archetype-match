@@ -46,17 +46,14 @@ function makeClient(context) {
 }
 
 async function loadCodes(client) {
-  try {
-    const r = await client.get(OSS_KEY);
-    const data = JSON.parse(r.content.toString('utf8'));
-    return (data && data.codes) || {};
-  } catch (e) {
-    return {};
-  }
+  const r = await client.get(OSS_KEY);
+  const data = JSON.parse(r.content.toString('utf8'));
+  return (data && data.codes) || {};
 }
 
 async function saveCodes(client, codes) {
-  await client.put(OSS_KEY, JSON.stringify({ codes }, null, 2));
+  const buf = Buffer.from(JSON.stringify({ codes }, null, 2), 'utf8');
+  await client.put(OSS_KEY, buf, { mime: 'application/json; charset=utf-8' });
 }
 
 function json(status, obj, headers) {
@@ -98,16 +95,31 @@ function getQuery(event) {
   return event.queryParameters || event.queryStringParameters || {};
 }
 function readBody(event) {
-  if (!event.body) return {};
-  if (typeof event.body === 'object') return event.body;
-  try { return JSON.parse(event.body); } catch (e) { return {}; }
+  let b = event.body;
+  if (!b) return {};
+  if (Buffer.isBuffer(b)) b = b.toString('utf8');
+  if (event.isBase64Encoded && typeof b === 'string') {
+    try { b = Buffer.from(b, 'base64').toString('utf8'); } catch (e) {}
+  }
+  if (typeof b === 'object') return b;
+  try { return JSON.parse(b); } catch (e) { return {}; }
+}
+
+function parseEvent(event) {
+  if (!event) return {};
+  if (Buffer.isBuffer(event)) {
+    try { return JSON.parse(event.toString('utf8')); } catch (e) { return {}; }
+  }
+  if (typeof event === 'string') {
+    try { return JSON.parse(event); } catch (e) { return {}; }
+  }
+  if (typeof event === 'object') return event;
+  return {};
 }
 
 exports.handler = async (event, context) => {
-  if (typeof event === 'string') {
-    try { event = JSON.parse(event); } catch (e) { event = {}; }
-  }
-  event = event || {};
+  try {
+  event = parseEvent(event);
   const method = getMethod(event);
   if (method === 'OPTIONS') return json(204, {});
 
@@ -183,4 +195,12 @@ exports.handler = async (event, context) => {
   }
 
   return json(404, { ok: false, reason: 'not_found' });
+  } catch (e) {
+    return json(500, {
+      ok: false,
+      reason: 'exception',
+      message: String((e && (e.message || e.code)) || e),
+      detail: String((e && e.stack) || '').slice(0, 300)
+    });
+  }
 };

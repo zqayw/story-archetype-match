@@ -27,34 +27,36 @@ server/
 
 1. 登录阿里云控制台，开通 **对象存储 OSS**。
 2. **创建 Bucket**：
-   - 地域建议与后面的 FC 函数**同一地域**（如华东 1 · 杭州）。
+   - 地域建议与后面的 FC 函数**同一地域**（本次实例：华北 2 · 北京，地域代码 `oss-cn-beijing`）。
    - 读写权限选「私有」（码表不允许公开读）。
 3. 进入 Bucket → **文件管理 → 上传文件**，把本目录 `codes.json` 上传到根目录（对象键保持 `codes.json`）。
 4. 记下 Bucket 名称，后面函数环境变量要用。
 
+> 本次已部署实例：Bucket `story-archetype-codes`（华北 2 · 北京，私有、本地冗余、标准存储）。
+
 ## 四、创建 FC 函数并上传代码
 
-1. 控制台开通 **函数计算 FC**，地域选得和 OSS **同一地域**（如华东 1 · 杭州）。
+1. 控制台开通 **函数计算 FC**，地域选得和 OSS **同一地域**（本次：华北 2 · 北京）。
 2. **创建函数**：
-   - 创建方式选「从零开始创建」/「事件函数」。
-   - 运行环境（运行时）选 **Node.js 18 或 20**（内置运行时）。
+   - 创建方式选「Web 函数」/「事件函数」（内置运行时事件模型即可）。
+   - 运行环境（运行时）选 **Node.js 18**（内置运行时）。
    - 触发器类型先选 **HTTP 触发器**（认证方式见第五步）。
-   - 函数名可自取，如 `story-access`。
-3. **上传代码包**：本地已打好 `server/deploy.zip`（含 `index.js`、`package.json`、依赖 `node_modules`），在函数代码页选择「**上传代码包**」直接上传这个 zip 即可，无需自己执行 `npm install`。
+   - 函数名自取；本次实例为 `story-archetype-access`。
+3. **上传代码包**：本地已打好 `server/deploy.zip`（含 `index.js`、`package.json`、依赖 `node_modules`），在函数代码页选择「**上传代码包 / 上传 ZIP 包**」直接上传这个 zip 即可，无需自己执行 `npm install`。
    - 若以后改了后端代码，重新在 `server` 目录执行 `npm install` 后重新打包 zip 再上传。
 4. **配置环境变量**（函数配置 → 环境变量）：
 
-   | 变量名 | 填写内容 |
-   | --- | --- |
-   | `OSS_REGION` | OSS 地域代码，如杭州 `oss-cn-hangzhou`、上海 `oss-cn-shanghai`、深圳 `oss-cn-shenzhen` |
-   | `OSS_BUCKET` | 上一步的 Bucket 名称 |
-   | `OSS_KEY` | `codes.json`（可留空，默认即此值） |
-   | `ADMIN_TOKEN` | 你自己设置的复杂管理员令牌，**不要告诉买家** |
+   | 变量名 | 填写内容 | 本次实例值 |
+   | --- | --- | --- |
+   | `OSS_REGION` | OSS 地域代码 | `oss-cn-beijing` |
+   | `OSS_BUCKET` | 上一步的 Bucket 名称 | `story-archetype-codes` |
+   | `OSS_KEY` | 码表对象键 | `codes.json` |
+   | `ADMIN_TOKEN` | 复杂管理员令牌，**不要告诉买家**；明文仅保存在函数环境变量与本地 `local.env` | 见 `server/local.env`，勿提交 git |
 
 5. **授权函数访问 OSS**（函数角色 / RAM 角色）：
-   1. 打开 **RAM 控制台 → 角色 → 创建角色**；可信主体类型选「云服务」，信任主体选 **函数计算 / FC**，角色名如 `fc-oss-role`。
+   1. 打开 **RAM 控制台 → 角色 → 创建角色**；可信主体类型选「云服务」，信任主体选 **函数计算 / FC**。本次实例角色名 `StoryArchetypeFcRole`。
    2. 进入该角色 → **新增授权**，勾选系统策略 **`AliyunOSSFullAccess`** 并确认（更严谨可自建自定义策略，只放行该 Bucket 的 `GetObject` / `PutObject`）。
-   3. 回到 **FC 控制台 → 函数详情 → 配置 → 权限**，函数角色选择刚创建的 `fc-oss-role`，保存并**部署**。
+   3. 回到 **FC 控制台 → 函数详情 → 配置 → 权限**，函数角色选择刚创建的角色，保存并**部署**。
    - 函数代码通过 `context.credentials` 取该角色的临时凭证访问 OSS，**代码里不写 AccessKey**。
    - 如控制台界面与上述名称有出入，以阿里云 FC / RAM 官方文档当前界面为准。
 
@@ -65,6 +67,7 @@ server/
    - 允许公网访问：开启。
 2. 创建后复制触发器公网地址，形如：
    `https://<http-trigger-id>.<region>.fcapp.run`
+   - 本次实例公网地址：`https://story-ae-access-sbtelhrvls.cn-beijing.fcapp.run`
 3. **自测校验接口**（浏览器或 curl）：
    - `https://<地址>/api/check?code=TEST0000` 应返回 `{"ok":false,"reason":"invalid"}`，说明接口连通、码表可读。
    - 管理接口不带令牌访问应返回 `401 unauthorized`。
@@ -73,14 +76,15 @@ server/
 
 1. 打开前端 `index.html`，找到常量区：
    ```js
-   const API_BASE = "";          // 填上一步的触发器公网地址
+   const API_BASE = "";          // 填触发器公网地址
    const FALLBACK_CODE = "STORY2026";
    ```
-2. 把 `API_BASE` 填成触发器地址，例如：
+2. 把 `API_BASE` 填成触发器地址。本次已回填为：
    ```js
-   const API_BASE = "https://xxxx.cn-hangzhou.fcapp.run";
+   const API_BASE = "https://story-ae-access-sbtelhrvls.cn-beijing.fcapp.run";
+   const FALLBACK_CODE = "";
    ```
-3. **正式售卖前**：确认后端校验生效后，清空或删除 `FALLBACK_CODE` 回退码（回退码仅用于未接后端时的本地演示，避免有人绕过后端用固定码进入）。
+3. **正式售卖前**：确认后端校验生效后，清空或删除 `FALLBACK_CODE` 回退码（回退码仅用于未接后端时的本地演示，避免有人绕过后端用固定码进入）。本次已清空。
 4. 前端专属链接格式：`https://你的静态页地址/?code=口令`。
 
 ### 静态页国内托管建议
@@ -90,15 +94,15 @@ server/
 
 ## 七、日常运营命令（卖家本地执行）
 
-在 `server` 目录下，先配置连接（二选一）：
+在 `server` 目录下配置连接（二选一；脚本启动时会自动读取同目录已被 `.gitignore` 排除的 `local.env`）：
 
 - 环境变量（推荐）：
   ```bash
   # Windows PowerShell
-  $env:SAP_API_BASE="https://xxxx.cn-hangzhou.fcapp.run"
+  $env:SAP_API_BASE="https://story-ae-access-sbtelhrvls.cn-beijing.fcapp.run"
   $env:SAP_ADMIN_TOKEN="你的管理员令牌"
   ```
-- 或直接改 `admin.mjs` 顶部的 `API_BASE`、`ADMIN_TOKEN` 常量。
+- 或把连接值写进 `server/local.env`（`SAP_API_BASE` / `SAP_ADMIN_TOKEN`），脚本自动加载；**该文件禁止提交 git、禁止外发买家**。
 
 常用操作：
 
@@ -120,3 +124,10 @@ node admin.mjs ban ABCD2345
 - **买家反馈口令无效**：用 `list` 查看该口令是否存在、是否已被封禁；注意口令不区分大小写。
 - **冷启动稍慢**：低频调用时函数首次唤醒可能有几百毫秒延迟，属正常现象；后续调用会变快。
 - **想恢复成纯静态固定码**：把前端 `API_BASE` 留空即可回退到演示固定码（不建议用于正式售卖）。
+
+## 九、本次实现要点与排查记录
+
+- **事件入参兼容**：FC 内置运行时传给 handler 的 `event` 可能是 JSON 字符串、Buffer 或对象，代码统一先解析成对象；方法取 `requestContext.http.method` / `httpMethod`，路径取 `rawPath` / `requestContext.http.path`。
+- **OSS 写入必须传 Buffer**：`ali-oss` 的 `client.put(name, file)` 若第二参传 JSON 字符串，会被当作本地文件路径去 `stat`，报 `ENOENT`；需传 `Buffer.from(json, 'utf8')`，并带 `mime` 头。
+- **本地浏览器访问后端报 `Failed to fetch`**：命令行（curl / PowerShell）能通但内置自动化浏览器不通时，多为本机浏览器代理 / 网络分流问题，不是接口故障；换真机或正常浏览器、线上托管后复测。后端返回的 CORS 头为 `Access-Control-Allow-Origin: *`。
+- **码表清空**：正式售卖前把 OSS 根目录 `codes.json` 覆盖为 `{"codes": {}}`；临时自测码用完及时 `ban` 或清空表，避免留下有效口令。
