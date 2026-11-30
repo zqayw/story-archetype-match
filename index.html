@@ -274,11 +274,11 @@ body{
   </section>
 
 </div>
-<!-- 静态形象卡资源清单（供发布链路打包收录，页面隐藏） -->
+<!-- 完整长图资源清单（供发布链路打包收录，页面隐藏） -->
 <div class="asset-list" aria-hidden="true">
-  <img src="assets/cards/torch.png" alt=""><img src="assets/cards/tide.png" alt=""><img src="assets/cards/starpath.png" alt=""><img src="assets/cards/lamp.png" alt="">
-  <img src="assets/cards/rider.png" alt=""><img src="assets/cards/hollow.png" alt=""><img src="assets/cards/hearth.png" alt=""><img src="assets/cards/builder.png" alt="">
-  <img src="assets/cards/prism.png" alt=""><img src="assets/cards/strategist.png" alt=""><img src="assets/cards/herald.png" alt=""><img src="assets/cards/diver.png" alt="">
+  <img src="assets/long/torch.png" alt=""><img src="assets/long/tide.png" alt=""><img src="assets/long/starpath.png" alt=""><img src="assets/long/lamp.png" alt="">
+  <img src="assets/long/rider.png" alt=""><img src="assets/long/hollow.png" alt=""><img src="assets/long/hearth.png" alt=""><img src="assets/long/builder.png" alt="">
+  <img src="assets/long/prism.png" alt=""><img src="assets/long/strategist.png" alt=""><img src="assets/long/herald.png" alt=""><img src="assets/long/diver.png" alt="">
 </div>
 
 <!-- 大屏查看层 -->
@@ -814,19 +814,11 @@ function renderResult(){
 
     '<div class="card" style="margin-top:16px">'+
       '<div class="card-title"><span>完整结果长图</span></div>'+
-      '<img class="card-preview" id="card-preview" alt="完整结果长图" />'+
-      '<p class="preview-tip">长按这张长图即可保存原图到相册；保存失败请直接截图</p>'+
+      '<img class="card-preview" id="card-preview" src="assets/long/'+a.id+'.png" alt="完整结果长图" />'+
+      '<p class="preview-tip">长按长图可保存；点上方「保存 / 分享长图」会直接打开图片文件，安卓可下载</p>'+
     '</div>'+
 
     '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
-
-  /* 生成含全部结果的长图，并直接显示在页面上（长按即保存原图） */
-  try{
-    ensureCard();
-    const prev = $("card-preview");
-    const url = bestImageUrl();
-    if(prev && url) prev.src = url;
-  }catch(err){}
 
   $("btn-retry").addEventListener("click", ()=>{
     answers = new Array(QUESTIONS.length).fill(null);
@@ -852,280 +844,34 @@ function bindTap(el, fn){
   el.addEventListener("touchend", run, { passive:false });
 }
 
-/* ---------- 结果卡片（Canvas 绘制） ---------- */
-/* 长图卡片：把结果页全部内容绘制成一张纵向长图 */
-function drawCard(){
-  const { pct, top } = lastResult;
-  const a = top.archetype;
-  const W=1080, H=2960, M=72, CW=W-2*M;
-  const cv = document.createElement("canvas");
-  cv.width=W; cv.height=H;
-  const ctx = cv.getContext("2d");
-
-  /* 背景 */
-  const bg = ctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,"#241d44"); bg.addColorStop(1,"#141126");
-  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
-  const glow = ctx.createRadialGradient(W/2,250,40,W/2,250,420);
-  glow.addColorStop(0,"rgba(166,50,63,.28)"); glow.addColorStop(1,"transparent");
-  ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
-
-  /* 头部 */
-  ctx.textAlign="center";
-  ctx.fillStyle="#c9a35a"; ctx.font="500 28px 'Noto Sans SC', sans-serif";
-  ctx.fillText("你 的 故 事 人 格 原 型", W/2, 100);
-
-  ctx.beginPath(); ctx.arc(W/2,250,105,0,Math.PI*2);
-  ctx.fillStyle="#171330"; ctx.fill(); ctx.strokeStyle="#c9a35a"; ctx.lineWidth=1.5; ctx.stroke();
-  drawOrb(ctx, W/2, 250, 88);
-
-  ctx.fillStyle="#f4efe7"; ctx.font="900 62px 'Noto Serif SC', serif";
-  ctx.fillText(a.name, W/2, 430);
-  ctx.fillStyle="#bdb4d0"; ctx.font="300 27px 'Noto Sans SC', sans-serif";
-  wrapText(ctx, a.sub, W/2, 490, 760, 38);
-  ctx.fillStyle="#c9a35a"; ctx.font="700 52px 'Noto Serif SC', serif";
-  ctx.fillText(top.match+"%", W/2, 575);
-  ctx.fillStyle="#bdb4d0"; ctx.font="23px 'Noto Sans SC', sans-serif";
-  ctx.fillText("匹配度", W/2, 615);
-
-  /* 六维画像卡片 */
-  cardBox(ctx, M, 660, CW, 720);
-  cardTitle(ctx, "六维性格画像", 710);
-  drawRadar(ctx, W/2, 900, 120, pct);
-  DIMENSIONS.forEach((d,i)=>{
-    const y=1100+i*56;
-    ctx.textAlign="left"; ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
-    ctx.fillText(d.name, M, y+8);
-    ctx.fillStyle="rgba(236,228,224,.10)"; roundRect(ctx, M+150, y, CW-150, 12, 6); ctx.fill();
-    const v=pct[d.key];
-    const g=ctx.createLinearGradient(M+150,0,M+CW,0);
-    g.addColorStop(0,"#a6323f"); g.addColorStop(1,"#c9a35a");
-    ctx.fillStyle=g; roundRect(ctx, M+150, y, (CW-150)*v/100, 12, 6); ctx.fill();
-    ctx.textAlign="right"; ctx.fillStyle="#c9a35a"; ctx.font="22px 'Noto Sans SC', sans-serif";
-    ctx.fillText(v, M+CW, y+8);
-  });
-
-  /* 人格特点 */
-  cardBox(ctx, M, 1410, CW, 300);
-  cardTitle(ctx, "人格特点", 1460);
-  let ty=1515;
-  a.traits.forEach(t=>{
-    ctx.textAlign="left"; ctx.fillStyle="#c9a35a"; ctx.font="24px 'Noto Sans SC', sans-serif";
-    ctx.fillText("·", M, ty);
-    ty = para(ctx, t, M+34, ty, CW-60, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif") + 14;
-  });
-
-  /* 优势 / 问题 */
-  cardBox(ctx, M, 1750, CW, 250);
-  cardTitle(ctx, "优势分析", 1800);
-  para(ctx, a.strength, M, 1850, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
-
-  cardBox(ctx, M, 2030, CW, 250);
-  cardTitle(ctx, "容易出现的问题", 2080);
-  para(ctx, a.blind, M, 2130, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
-
-  /* 压力反应 */
-  cardBox(ctx, M, 2310, CW, 230);
-  cardTitle(ctx, "面对压力时的反应", 2360);
-  para(ctx, a.pressure, M, 2410, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
-
-  /* 相处特点 */
-  cardBox(ctx, M, 2570, CW, 230);
-  cardTitle(ctx, "与其他人格的相处特点", 2620);
-  para(ctx, a.relation, M, 2670, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
-
-  /* 底部 */
-  ctx.textAlign="center"; ctx.fillStyle="#8b82a3"; ctx.font="22px 'Noto Sans SC', sans-serif";
-  ctx.fillText("Story Archetype Match · 娱乐互动测试", W/2, 2870);
-  ctx.fillStyle="#6f6684"; ctx.font="20px 'Noto Sans SC', sans-serif";
-  ctx.fillText("结果仅供娱乐，不构成专业心理诊断", W/2, 2905);
-
-  return cv;
+/* ---------- 结果长图（静态 PNG 文件，真实 URL，可靠保存） ---------- */
+function longCardUrl(){
+  return "assets/long/" + lastResult.top.archetype.id + ".png";
 }
 
-function cardBox(ctx,x,y,w,h){
-  roundRect(ctx,x,y,w,h,24);
-  ctx.fillStyle="rgba(255,255,255,.04)"; ctx.fill();
-  ctx.strokeStyle="rgba(201,163,90,.18)"; ctx.lineWidth=1; ctx.stroke();
-}
-function cardTitle(ctx,text,y){
-  ctx.textAlign="left"; ctx.fillStyle="#c9a35a"; ctx.font="600 26px 'Noto Sans SC', sans-serif";
-  ctx.fillText(text, 72, y);
-}
-function para(ctx, text, x, y, maxW, lh, color, font){
-  ctx.fillStyle=color; ctx.font=font; ctx.textAlign="left";
-  let line="", yy=y;
-  for(const ch of text){
-    if(ctx.measureText(line+ch).width>maxW && line){ ctx.fillText(line,x,yy); line=ch; yy+=lh; }
-    else line+=ch;
-  }
-  if(line) ctx.fillText(line,x,yy);
-  return yy+lh;
-}
-function drawOrb(ctx, cx, cy, r){
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
-  ctx.fillStyle="#241d44"; ctx.fillRect(cx-r,cy-r,r*2,r*2);
-  ctx.fillStyle="#c9a35a"; ctx.fillRect(cx-r,cy-r,r,r*2);
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,15,0,Math.PI*2); ctx.fillStyle="#171330"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,6,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx+r*0.5,cy,11,0,Math.PI*2); ctx.fillStyle="#ecd294"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx+r*0.5+4,cy,10,0,Math.PI*2); ctx.fillStyle="#241d44"; ctx.fill();
-}
-function drawRadar(ctx, cx, cy, R, pct){
-  const n=6;
-  const ang=i=>-Math.PI/2+i*2*Math.PI/n;
-  const pt=(i,r)=>[cx+Math.cos(ang(i))*r, cy+Math.sin(ang(i))*r];
-  [0.33,0.66,1].forEach(fr=>{
-    ctx.beginPath();
-    for(let i=0;i<n;i++){ const [x,y]=pt(i,R*fr); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-    ctx.closePath(); ctx.strokeStyle="rgba(201,163,90,.14)"; ctx.lineWidth=1; ctx.stroke();
-  });
-  for(let i=0;i<n;i++){ const [x,y]=pt(i,R); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.strokeStyle="rgba(201,163,90,.12)"; ctx.stroke(); }
-  ctx.beginPath();
-  for(let i=0;i<n;i++){ const [x,y]=pt(i,R*pct[DIM_KEYS[i]]/100); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-  ctx.closePath(); ctx.fillStyle="rgba(166,50,63,.30)"; ctx.fill();
-  ctx.strokeStyle="#c65a66"; ctx.lineWidth=1.6; ctx.stroke();
-  for(let i=0;i<n;i++){ const [x,y]=pt(i,R*pct[DIM_KEYS[i]]/100); ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill(); }
-  ctx.textAlign="center"; ctx.font="22px 'Noto Sans SC', sans-serif"; ctx.fillStyle="#bdb4d0";
-  for(let i=0;i<n;i++){ const [x,y]=pt(i,R+34); ctx.fillText(DIMENSIONS[i].name,x,y+7); }
-}
-
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);
-  ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);
-  ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-function wrapText(ctx, text, x, y, maxW, lh){
-  let line="", lines=[];
-  for(const ch of text){
-    if(ctx.measureText(line+ch).width>maxW && line){ lines.push(line); line=ch; }
-    else line+=ch;
-  }
-  lines.push(line);
-  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));
-}
-
-let cardCanvas=null;
-let cardDataUrl=null;
-let cardBlobUrl=null;
-let cardBlob=null;
-
-/* 长图只生成一次；同时准备 blob URL（安卓长按保存成功率高于 data:） */
-function ensureCard(){
-  if(!cardCanvas){
-    cardCanvas = drawCard();
-    cardDataUrl = cardCanvas.toDataURL("image/png");
-  }
-  return cardDataUrl;
-}
-
-function ensureBlobUrl(){
-  if(cardBlobUrl) return cardBlobUrl;
-  try{
-    ensureCard();
-    const durl = cardDataUrl;
-    const comma = durl.indexOf(",");
-    const bin = atob(durl.slice(comma+1));
-    const arr = new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
-    cardBlob = new Blob([arr], { type:"image/png" });
-    cardBlobUrl = URL.createObjectURL(cardBlob);
-  }catch(e){}
-  return cardBlobUrl;
-}
-
-/* 页面/全屏层优先使用 blob URL，取不到时退回 dataURL */
-function bestImageUrl(){
-  return ensureBlobUrl() || ensureCard();
-}
-
-/* 大屏查看层：展示包含全部结果的长图 */
+/* 大屏查看层：展示完整长图 */
 function openLightbox(){
   const lb=$("lightbox"), img=$("lightbox-img");
-  try{
-    const url = bestImageUrl();
-    if(url) img.src = url;
-  }catch(e){}
+  img.src = longCardUrl();
   lb.classList.add("open");
 }
 function closeLightbox(){ $("lightbox").classList.remove("open"); }
 
 function shareResult(){
   const a0 = lastResult.top.archetype;
+  const url = longCardUrl();
   const shareText = "我的人格原型是「"+a0.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
-  const name = "story-archetype-"+a0.id+".png";
-
-  /* 第一步：同步给出可见反馈，绝不依赖任何浏览器专有 API */
-  try{ ensureCard(); }catch(err){}
   copyText(shareText);
-  openLightbox();
-  toast("长图已打开：长按图片保存，或直接截图");
 
-  /* 第二步：后台再尝试系统分享，失败或挂起都不影响已完成的反馈 */
-  tryNativeShare(name, shareText);
-}
-
-/* 系统分享：带超时保护，任何异常都静默吞掉，不阻塞主流程 */
-function tryNativeShare(name, shareText){
-  try{
-    if(!navigator.share || !navigator.canShare || typeof File==="undefined" || !cardCanvas) return;
-    const done = ()=>{};
-    const guard = setTimeout(done, 3000);
-    cardCanvas.toBlob(function(blob){
-      clearTimeout(guard);
-      if(!blob) return;
-      try{
-        const file = new File([blob], name, { type:"image/png" });
-        if(!navigator.canShare({ files:[file] })) return;
-        const p = navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
-        if(p && p.catch) p.catch(()=>{});
-      }catch(e){}
-    }, "image/png");
-  }catch(e){}
-}
-
-function triggerDownload(href, name){
-  const a=document.createElement("a");
-  a.href=href; a.download=name;
-  document.body.appendChild(a); a.click();
-  setTimeout(()=>a.remove(),100);
-}
-
-async function downloadCard(){
-  const name = "story-archetype-"+lastResult.top.archetype.id+".png";
-  /* 1) Blob URL：安卓浏览器相对更易触发下载 */
-  try{
-    const blob = await new Promise(res=>cardCanvas.toBlob(res,"image/png"));
-    if(blob){
-      const blobUrl = URL.createObjectURL(blob);
-      triggerDownload(blobUrl, name);
-      setTimeout(()=>URL.revokeObjectURL(blobUrl), 1000);
-      return;
-    }
-  }catch(err){}
-  /* 2) dataURL 下载 */
-  try{
-    triggerDownload(cardCanvas.toDataURL("image/png"), name);
-    return;
-  }catch(err){}
-  /* 3) 兜底：新窗口打开图片，长按保存 */
-  openImageInNewPage();
-}
-
-function openImageInNewPage(){
-  try{
-    const url=cardCanvas.toDataURL("image/png");
-    const win=window.open(url,"_blank");
-    if(!win){ toast("请长按上方卡片图片保存"); }
-    else{ toast("图片已打开，长按可保存"); }
-  }catch(err){
-    toast("请长按上方卡片图片保存");
+  /* 直接打开真实 PNG 文件地址：安卓浏览器会以下载或图片查看器处理，
+     这是安卓上最可靠的保存路径；被拦截时回退到页内全屏长图 */
+  let win=null;
+  try{ win = window.open(url, "_blank"); }catch(e){}
+  if(win){
+    toast("已打开长图文件，可下载或长按保存，文案已复制");
+  }else{
+    openLightbox();
+    toast("长图已打开：长按图片保存，或直接截图");
   }
 }
 
