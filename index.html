@@ -173,8 +173,8 @@ body{
 .mini-card h4{font-size:13px;color:var(--gold-soft);margin-bottom:8px;font-weight:500}
 .mini-card p{font-size:13px;color:var(--muted);line-height:1.65}
 .relate-text{font-size:14px;color:var(--muted);line-height:1.75}
-/* 卡片预览（安卓可长按保存） */
-.card-preview{width:100%;border-radius:14px;border:1px solid var(--line-soft);display:block}
+/* 完整结果长图预览 */
+.card-preview{width:100%;height:auto;border-radius:14px;border:1px solid var(--line-soft);display:block;background:#1b1638}
 .preview-tip{margin-top:10px;font-size:11px;color:var(--muted-2);text-align:center}
 /* 隐藏资源清单 */
 .asset-list{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
@@ -807,30 +807,49 @@ function renderResult(){
       '<p class="relate-text">'+a.relation+'</p>'+
     '</div>'+
 
-    '<div class="card">'+
-      '<div class="card-title"><span>结果卡片</span></div>'+
-      '<img class="card-preview" id="card-preview" src="assets/cards/'+a.id+'.png" alt="人格原型结果卡片" />'+
-      '<p class="preview-tip">长按图片可保存到相册；若浏览器不支持，点下方查看大图后截图</p>'+
-      '<button class="btn btn-ghost" id="btn-view-card" style="margin-top:10px">查看大图</button>'+
-    '</div>'+
-
     '<div class="result-actions">'+
-      '<button class="btn btn-primary" id="btn-share">保存 / 分享结果卡片</button>'+
+      '<button class="btn btn-primary" id="btn-share">保存 / 分享长图</button>'+
       '<button class="btn btn-ghost" id="btn-retry">重新测试</button>'+
     '</div>'+
+
+    '<div class="card" style="margin-top:16px">'+
+      '<div class="card-title"><span>完整结果长图</span></div>'+
+      '<img class="card-preview" id="card-preview" alt="完整结果长图" />'+
+      '<p class="preview-tip">长按这张长图即可保存原图到相册；保存失败请直接截图</p>'+
+    '</div>'+
+
     '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
 
-  /* 预生成动态完整卡片供下载；预览图使用静态形象卡 */
-  try{ cardCanvas = drawCard(); }catch(e){}
+  /* 生成含全部结果的长图，并直接显示在页面上（长按即保存原图） */
+  try{
+    ensureCard();
+    const prev = $("card-preview");
+    const url = bestImageUrl();
+    if(prev && url) prev.src = url;
+  }catch(err){}
 
-  $("btn-view-card").addEventListener("click", ()=> openLightbox());
   $("btn-retry").addEventListener("click", ()=>{
     answers = new Array(QUESTIONS.length).fill(null);
     current = 0;
     try{ sessionStorage.removeItem(STORAGE_KEY); }catch(e){}
     showView("cover");
   });
-  $("btn-share").addEventListener("click", shareResult);
+  bindTap($("btn-share"), shareResult);
+}
+
+/* 同时绑定点击与触摸，规避部分安卓 WebView 丢 click 的问题 */
+function bindTap(el, fn){
+  if(!el) return;
+  let fired = 0;
+  const run = (ev)=>{
+    const now = Date.now();
+    if(now - fired < 400) return;
+    fired = now;
+    if(ev && ev.cancelable) ev.preventDefault();
+    fn();
+  };
+  el.addEventListener("click", run, { passive:false });
+  el.addEventListener("touchend", run, { passive:false });
 }
 
 /* ---------- 结果卡片（Canvas 绘制） ---------- */
@@ -993,52 +1012,82 @@ function wrapText(ctx, text, x, y, maxW, lh){
 }
 
 let cardCanvas=null;
+let cardDataUrl=null;
+let cardBlobUrl=null;
+let cardBlob=null;
+
+/* 长图只生成一次；同时准备 blob URL（安卓长按保存成功率高于 data:） */
+function ensureCard(){
+  if(!cardCanvas){
+    cardCanvas = drawCard();
+    cardDataUrl = cardCanvas.toDataURL("image/png");
+  }
+  return cardDataUrl;
+}
+
+function ensureBlobUrl(){
+  if(cardBlobUrl) return cardBlobUrl;
+  try{
+    ensureCard();
+    const durl = cardDataUrl;
+    const comma = durl.indexOf(",");
+    const bin = atob(durl.slice(comma+1));
+    const arr = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+    cardBlob = new Blob([arr], { type:"image/png" });
+    cardBlobUrl = URL.createObjectURL(cardBlob);
+  }catch(e){}
+  return cardBlobUrl;
+}
+
+/* 页面/全屏层优先使用 blob URL，取不到时退回 dataURL */
+function bestImageUrl(){
+  return ensureBlobUrl() || ensureCard();
+}
 
 /* 大屏查看层：展示包含全部结果的长图 */
 function openLightbox(){
   const lb=$("lightbox"), img=$("lightbox-img");
   try{
-    if(cardCanvas) img.src=cardCanvas.toDataURL("image/png");
+    const url = bestImageUrl();
+    if(url) img.src = url;
   }catch(e){}
   lb.classList.add("open");
 }
 function closeLightbox(){ $("lightbox").classList.remove("open"); }
 
-async function shareResult(){
-  const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
-  const name = "story-archetype-"+lastResult.top.archetype.id+".png";
-  /* 原生绘制长图，同步生成画布，不依赖异步图片加载 */
-  try{
-    cardCanvas = drawCard();
-  }catch(err){
-    toast("卡片生成失败，请重试");
-    return;
-  }
+function shareResult(){
+  const a0 = lastResult.top.archetype;
+  const shareText = "我的人格原型是「"+a0.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
+  const name = "story-archetype-"+a0.id+".png";
 
-  /* 优先走系统分享（需 File 构造且 canShare 通过） */
-  let shared=false;
-  if(navigator.canShare && typeof File!=="undefined"){
-    try{
-      const blob = await new Promise(res=>cardCanvas.toBlob(res,"image/png"));
-      if(blob){
-        const file = new File([blob], name, { type:"image/png" });
-        if(navigator.canShare({ files:[file] })){
-          await navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
-          shared=true;
-        }
-      }
-    }catch(e){ if(e.name==="AbortError") return; }
-  }
-
-  if(shared){
-    copyText(shareText);
-    return;
-  }
-  /* 降级：尝试下载 + 复制文案，并打开长图大屏层保证有可见反馈 */
-  downloadCard();
+  /* 第一步：同步给出可见反馈，绝不依赖任何浏览器专有 API */
+  try{ ensureCard(); }catch(err){}
   copyText(shareText);
   openLightbox();
-  toast("长图已打开：长按保存或截图分享，文案已复制");
+  toast("长图已打开：长按图片保存，或直接截图");
+
+  /* 第二步：后台再尝试系统分享，失败或挂起都不影响已完成的反馈 */
+  tryNativeShare(name, shareText);
+}
+
+/* 系统分享：带超时保护，任何异常都静默吞掉，不阻塞主流程 */
+function tryNativeShare(name, shareText){
+  try{
+    if(!navigator.share || !navigator.canShare || typeof File==="undefined" || !cardCanvas) return;
+    const done = ()=>{};
+    const guard = setTimeout(done, 3000);
+    cardCanvas.toBlob(function(blob){
+      clearTimeout(guard);
+      if(!blob) return;
+      try{
+        const file = new File([blob], name, { type:"image/png" });
+        if(!navigator.canShare({ files:[file] })) return;
+        const p = navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
+        if(p && p.catch) p.catch(()=>{});
+      }catch(e){}
+    }, "image/png");
+  }catch(e){}
 }
 
 function triggerDownload(href, name){
