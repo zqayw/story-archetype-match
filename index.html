@@ -178,12 +178,12 @@ body{
 .preview-tip{margin-top:10px;font-size:11px;color:var(--muted-2);text-align:center}
 /* 隐藏资源清单 */
 .asset-list{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
-/* 大屏查看层 */
-.lightbox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center}
-.lightbox.open{display:flex}
-.lightbox-mask{position:absolute;inset:0;background:rgba(8,6,18,.94)}
-.lightbox-img{position:relative;max-width:88%;max-height:80%;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.lightbox-tip{position:relative;position:absolute;bottom:46px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:13px;background:rgba(20,16,38,.8);padding:9px 16px;border-radius:999px;border:1px solid var(--line-soft);white-space:nowrap}
+/* 大屏查看层（长图可纵向滚动） */
+.lightbox{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lightbox.open{display:block}
+.lightbox-mask{position:fixed;inset:0;background:rgba(8,6,18,.96)}
+.lightbox-img{position:relative;display:block;width:88%;margin:40px auto 100px;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lightbox-tip{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:13px;background:rgba(20,16,38,.9);padding:9px 16px;border-radius:999px;border:1px solid var(--line-soft);white-space:nowrap;z-index:1}
 /* 结果操作 */
 .result-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .result-actions .btn{width:100%}
@@ -823,7 +823,7 @@ function renderResult(){
   /* 预生成动态完整卡片供下载；预览图使用静态形象卡 */
   try{ cardCanvas = drawCard(); }catch(e){}
 
-  $("btn-view-card").addEventListener("click", ()=> openLightbox(a.id));
+  $("btn-view-card").addEventListener("click", ()=> openLightbox());
   $("btn-retry").addEventListener("click", ()=>{
     answers = new Array(QUESTIONS.length).fill(null);
     current = 0;
@@ -834,10 +834,11 @@ function renderResult(){
 }
 
 /* ---------- 结果卡片（Canvas 绘制） ---------- */
+/* 长图卡片：把结果页全部内容绘制成一张纵向长图 */
 function drawCard(){
   const { pct, top } = lastResult;
   const a = top.archetype;
-  const W=1080, H=1440;
+  const W=1080, H=2960, M=72, CW=W-2*M;
   const cv = document.createElement("canvas");
   cv.width=W; cv.height=H;
   const ctx = cv.getContext("2d");
@@ -846,81 +847,130 @@ function drawCard(){
   const bg = ctx.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#241d44"); bg.addColorStop(1,"#141126");
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
-
-  /* 光晕 */
-  const glow = ctx.createRadialGradient(W/2,360,40,W/2,360,420);
+  const glow = ctx.createRadialGradient(W/2,250,40,W/2,250,420);
   glow.addColorStop(0,"rgba(166,50,63,.28)"); glow.addColorStop(1,"transparent");
   ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
 
-  /* 圆环 */
-  ctx.strokeStyle="rgba(201,163,90,.22)"; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.arc(W/2,360,190,0,Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(W/2,360,225,0,Math.PI*2); ctx.strokeStyle="rgba(201,163,90,.10)"; ctx.stroke();
+  /* 头部 */
+  ctx.textAlign="center";
+  ctx.fillStyle="#c9a35a"; ctx.font="500 28px 'Noto Sans SC', sans-serif";
+  ctx.fillText("你 的 故 事 人 格 原 型", W/2, 100);
 
-  /* 中央几何（简化复刻原型符号底色圆） */
-  ctx.beginPath(); ctx.arc(W/2,360,130,0,Math.PI*2);
-  ctx.fillStyle="#171330"; ctx.fill();
-  ctx.strokeStyle="#c9a35a"; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2,250,105,0,Math.PI*2);
+  ctx.fillStyle="#171330"; ctx.fill(); ctx.strokeStyle="#c9a35a"; ctx.lineWidth=1.5; ctx.stroke();
+  drawOrb(ctx, W/2, 250, 88);
 
-  /* 中央日月符号（原生 2D 绘制，不引入外部图片，避免 canvas 被污染） */
-  const cx=W/2, cy=360, r=110;
+  ctx.fillStyle="#f4efe7"; ctx.font="900 62px 'Noto Serif SC', serif";
+  ctx.fillText(a.name, W/2, 430);
+  ctx.fillStyle="#bdb4d0"; ctx.font="300 27px 'Noto Sans SC', sans-serif";
+  wrapText(ctx, a.sub, W/2, 490, 760, 38);
+  ctx.fillStyle="#c9a35a"; ctx.font="700 52px 'Noto Serif SC', serif";
+  ctx.fillText(top.match+"%", W/2, 575);
+  ctx.fillStyle="#bdb4d0"; ctx.font="23px 'Noto Sans SC', sans-serif";
+  ctx.fillText("匹配度", W/2, 615);
+
+  /* 六维画像卡片 */
+  cardBox(ctx, M, 660, CW, 720);
+  cardTitle(ctx, "六维性格画像", 710);
+  drawRadar(ctx, W/2, 900, 120, pct);
+  DIMENSIONS.forEach((d,i)=>{
+    const y=1100+i*56;
+    ctx.textAlign="left"; ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
+    ctx.fillText(d.name, M, y+8);
+    ctx.fillStyle="rgba(236,228,224,.10)"; roundRect(ctx, M+150, y, CW-150, 12, 6); ctx.fill();
+    const v=pct[d.key];
+    const g=ctx.createLinearGradient(M+150,0,M+CW,0);
+    g.addColorStop(0,"#a6323f"); g.addColorStop(1,"#c9a35a");
+    ctx.fillStyle=g; roundRect(ctx, M+150, y, (CW-150)*v/100, 12, 6); ctx.fill();
+    ctx.textAlign="right"; ctx.fillStyle="#c9a35a"; ctx.font="22px 'Noto Sans SC', sans-serif";
+    ctx.fillText(v, M+CW, y+8);
+  });
+
+  /* 人格特点 */
+  cardBox(ctx, M, 1410, CW, 300);
+  cardTitle(ctx, "人格特点", 1460);
+  let ty=1515;
+  a.traits.forEach(t=>{
+    ctx.textAlign="left"; ctx.fillStyle="#c9a35a"; ctx.font="24px 'Noto Sans SC', sans-serif";
+    ctx.fillText("·", M, ty);
+    ty = para(ctx, t, M+34, ty, CW-60, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif") + 14;
+  });
+
+  /* 优势 / 问题 */
+  cardBox(ctx, M, 1750, CW, 250);
+  cardTitle(ctx, "优势分析", 1800);
+  para(ctx, a.strength, M, 1850, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
+
+  cardBox(ctx, M, 2030, CW, 250);
+  cardTitle(ctx, "容易出现的问题", 2080);
+  para(ctx, a.blind, M, 2130, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
+
+  /* 压力反应 */
+  cardBox(ctx, M, 2310, CW, 230);
+  cardTitle(ctx, "面对压力时的反应", 2360);
+  para(ctx, a.pressure, M, 2410, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
+
+  /* 相处特点 */
+  cardBox(ctx, M, 2570, CW, 230);
+  cardTitle(ctx, "与其他人格的相处特点", 2620);
+  para(ctx, a.relation, M, 2670, CW-40, 34, "#d9d2e6", "24px 'Noto Sans SC', sans-serif");
+
+  /* 底部 */
+  ctx.textAlign="center"; ctx.fillStyle="#8b82a3"; ctx.font="22px 'Noto Sans SC', sans-serif";
+  ctx.fillText("Story Archetype Match · 娱乐互动测试", W/2, 2870);
+  ctx.fillStyle="#6f6684"; ctx.font="20px 'Noto Sans SC', sans-serif";
+  ctx.fillText("结果仅供娱乐，不构成专业心理诊断", W/2, 2905);
+
+  return cv;
+}
+
+function cardBox(ctx,x,y,w,h){
+  roundRect(ctx,x,y,w,h,24);
+  ctx.fillStyle="rgba(255,255,255,.04)"; ctx.fill();
+  ctx.strokeStyle="rgba(201,163,90,.18)"; ctx.lineWidth=1; ctx.stroke();
+}
+function cardTitle(ctx,text,y){
+  ctx.textAlign="left"; ctx.fillStyle="#c9a35a"; ctx.font="600 26px 'Noto Sans SC', sans-serif";
+  ctx.fillText(text, 72, y);
+}
+function para(ctx, text, x, y, maxW, lh, color, font){
+  ctx.fillStyle=color; ctx.font=font; ctx.textAlign="left";
+  let line="", yy=y;
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW && line){ ctx.fillText(line,x,yy); line=ch; yy+=lh; }
+    else line+=ch;
+  }
+  if(line) ctx.fillText(line,x,yy);
+  return yy+lh;
+}
+function drawOrb(ctx, cx, cy, r){
   ctx.save();
   ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
   ctx.fillStyle="#241d44"; ctx.fillRect(cx-r,cy-r,r*2,r*2);
   ctx.fillStyle="#c9a35a"; ctx.fillRect(cx-r,cy-r,r,r*2);
   ctx.restore();
-  /* 左太阳 */
-  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,16,0,Math.PI*2); ctx.fillStyle="#171330"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,7,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill();
-  /* 右月牙 */
-  ctx.beginPath(); ctx.arc(cx+r*0.5,cy,12,0,Math.PI*2); ctx.fillStyle="#ecd294"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx+r*0.5+4,cy,11,0,Math.PI*2); ctx.fillStyle="#241d44"; ctx.fill();
-
-  paintCardText(ctx, W, H, a, top, pct);
-  return cv;
+  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,15,0,Math.PI*2); ctx.fillStyle="#171330"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx-r*0.5,cy,6,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+r*0.5,cy,11,0,Math.PI*2); ctx.fillStyle="#ecd294"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+r*0.5+4,cy,10,0,Math.PI*2); ctx.fillStyle="#241d44"; ctx.fill();
 }
-
-function paintCardText(ctx, W, H, a, top, pct){
-  const center = W/2;
-  ctx.textAlign="center";
-
-  ctx.fillStyle="#c9a35a"; ctx.font="500 30px 'Noto Sans SC', sans-serif";
-  ctx.fillText("你 的 故 事 人 格 原 型", center, 640);
-
-  ctx.fillStyle="#f4efe7"; ctx.font="900 64px 'Noto Serif SC', serif";
-  ctx.fillText(a.name, center, 730);
-
-  ctx.fillStyle="#bdb4d0"; ctx.font="300 28px 'Noto Sans SC', sans-serif";
-  wrapText(ctx, a.sub, center, 780, 600, 40);
-
-  /* 匹配度 */
-  ctx.fillStyle="#c9a35a"; ctx.font="700 56px 'Noto Serif SC', serif";
-  ctx.fillText(top.match+"%", center, 880);
-  ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
-  ctx.fillText("匹配度", center, 920);
-
-  /* 六维条 */
-  const bx=180, bw=W-360, by=1010;
-  DIMENSIONS.forEach((d,i)=>{
-    const y=by+i*52;
-    ctx.textAlign="left"; ctx.fillStyle="#bdb4d0"; ctx.font="24px 'Noto Sans SC', sans-serif";
-    ctx.fillText(d.name, bx, y+8);
-    ctx.fillStyle="rgba(236,228,224,.10)";
-    roundRect(ctx, bx+150, y, bw-150, 12, 6); ctx.fill();
-    const v=pct[d.key];
-    const g=ctx.createLinearGradient(bx+150,0,bx+bw,0);
-    g.addColorStop(0,"#a6323f"); g.addColorStop(1,"#c9a35a");
-    ctx.fillStyle=g;
-    roundRect(ctx, bx+150, y, (bw-150)*v/100, 12, 6); ctx.fill();
-    ctx.textAlign="right"; ctx.fillStyle="#c9a35a"; ctx.font="22px 'Noto Sans SC', sans-serif";
-    ctx.fillText(v, bx+bw, y+8);
+function drawRadar(ctx, cx, cy, R, pct){
+  const n=6;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/n;
+  const pt=(i,r)=>[cx+Math.cos(ang(i))*r, cy+Math.sin(ang(i))*r];
+  [0.33,0.66,1].forEach(fr=>{
+    ctx.beginPath();
+    for(let i=0;i<n;i++){ const [x,y]=pt(i,R*fr); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.closePath(); ctx.strokeStyle="rgba(201,163,90,.14)"; ctx.lineWidth=1; ctx.stroke();
   });
-
-  /* 底部 */
-  ctx.textAlign="center"; ctx.fillStyle="#8b82a3"; ctx.font="22px 'Noto Sans SC', sans-serif";
-  ctx.fillText("Story Archetype Match · 娱乐互动测试", center, H-120);
-  ctx.fillStyle="#6f6684"; ctx.font="20px 'Noto Sans SC', sans-serif";
-  ctx.fillText("结果仅供娱乐，不构成专业心理诊断", center, H-82);
+  for(let i=0;i<n;i++){ const [x,y]=pt(i,R); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.strokeStyle="rgba(201,163,90,.12)"; ctx.stroke(); }
+  ctx.beginPath();
+  for(let i=0;i<n;i++){ const [x,y]=pt(i,R*pct[DIM_KEYS[i]]/100); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+  ctx.closePath(); ctx.fillStyle="rgba(166,50,63,.30)"; ctx.fill();
+  ctx.strokeStyle="#c65a66"; ctx.lineWidth=1.6; ctx.stroke();
+  for(let i=0;i<n;i++){ const [x,y]=pt(i,R*pct[DIM_KEYS[i]]/100); ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle="#c9a35a"; ctx.fill(); }
+  ctx.textAlign="center"; ctx.font="22px 'Noto Sans SC', sans-serif"; ctx.fillStyle="#bdb4d0";
+  for(let i=0;i<n;i++){ const [x,y]=pt(i,R+34); ctx.fillText(DIMENSIONS[i].name,x,y+7); }
 }
 
 function roundRect(ctx,x,y,w,h,r){
@@ -944,17 +994,20 @@ function wrapText(ctx, text, x, y, maxW, lh){
 
 let cardCanvas=null;
 
-/* 大屏查看层 */
-function openLightbox(id){
+/* 大屏查看层：展示包含全部结果的长图 */
+function openLightbox(){
   const lb=$("lightbox"), img=$("lightbox-img");
-  img.src="assets/cards/"+id+".png";
+  try{
+    if(cardCanvas) img.src=cardCanvas.toDataURL("image/png");
+  }catch(e){}
   lb.classList.add("open");
 }
 function closeLightbox(){ $("lightbox").classList.remove("open"); }
 
 async function shareResult(){
   const shareText = "我的人格原型是「"+lastResult.top.archetype.name+"」，匹配度 "+lastResult.top.match+"%，来测测你的故事原型。";
-  /* 原生绘制，同步生成画布，不依赖异步图片加载 */
+  const name = "story-archetype-"+lastResult.top.archetype.id+".png";
+  /* 原生绘制长图，同步生成画布，不依赖异步图片加载 */
   try{
     cardCanvas = drawCard();
   }catch(err){
@@ -963,22 +1016,29 @@ async function shareResult(){
   }
 
   /* 优先走系统分享（需 File 构造且 canShare 通过） */
+  let shared=false;
   if(navigator.canShare && typeof File!=="undefined"){
     try{
-      const blob = await new Promise(resolve=>cardCanvas.toBlob(resolve,"image/png"));
+      const blob = await new Promise(res=>cardCanvas.toBlob(res,"image/png"));
       if(blob){
-        const file = new File([blob], "story-archetype-"+lastResult.top.archetype.id+".png", { type:"image/png" });
+        const file = new File([blob], name, { type:"image/png" });
         if(navigator.canShare({ files:[file] })){
           await navigator.share({ files:[file], title:"你的故事人格原型", text:shareText });
-          return;
+          shared=true;
         }
       }
     }catch(e){ if(e.name==="AbortError") return; }
   }
-  /* 降级：保存图片 + 复制文案 */
+
+  if(shared){
+    copyText(shareText);
+    return;
+  }
+  /* 降级：尝试下载 + 复制文案，并打开长图大屏层保证有可见反馈 */
   downloadCard();
   copyText(shareText);
-  toast("卡片已生成，可长按图片保存，文案已复制");
+  openLightbox();
+  toast("长图已打开：长按保存或截图分享，文案已复制");
 }
 
 function triggerDownload(href, name){
