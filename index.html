@@ -112,6 +112,16 @@ body{
 .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .btn-gold{background:transparent;border:1px solid var(--gold);color:var(--gold-soft)}
 .cover-note{margin-top:26px;font-size:11px;color:var(--muted-2);max-width:320px;line-height:1.7}
+.passcode-box{display:flex;gap:10px;width:100%;max-width:320px;margin:22px 0 6px}
+.passcode-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);border-radius:999px;padding:14px 18px;color:var(--text);font-family:var(--sans);font-size:15px;letter-spacing:.14em;text-align:center}
+.passcode-input::placeholder{color:var(--muted-2);letter-spacing:.05em}
+.passcode-input:focus{outline:none;border-color:var(--red)}
+.passcode-error{height:18px;font-size:12px;color:var(--red-soft);margin-top:6px}
+/* 结果页溯源水印 */
+.result{position:relative}
+.watermark{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.watermark span{position:absolute;white-space:nowrap;color:rgba(236,210,148,.08);font-size:13px;letter-spacing:.08em;transform:rotate(-24deg)}
+.result > *:not(.watermark){position:relative;z-index:2}
 
 /* ============ 答题页 ============ */
 .quiz-head{padding:22px 0 14px}
@@ -226,8 +236,23 @@ body{
     <div class="topbar-pill">Archetype</div>
   </header>
 
+  <!-- ============ 口令门 ============ -->
+  <section class="view active" id="view-passcode">
+    <div class="cover">
+      <div class="cover-eyebrow">Access Code</div>
+      <h1 class="cover-title">你的故事<br><em>人格原型</em></h1>
+      <p class="cover-sub">请输入订单发放的口令，进入专属测试。</p>
+      <div class="passcode-box">
+        <input class="passcode-input" id="passcode-input" type="password" inputmode="text" autocomplete="off" placeholder="输入口令" />
+        <button class="btn btn-primary" id="btn-passcode">进入</button>
+      </div>
+      <p class="passcode-error" id="passcode-error"></p>
+      <p class="cover-note">口令仅限下单本人使用，请勿转发或公开到社交平台。</p>
+    </div>
+  </section>
+
   <!-- ============ 封面 ============ -->
-  <section class="view active" id="view-cover">
+  <section class="view" id="view-cover">
     <div class="cover">
       <div class="cover-orb">
         <div class="ring r2"></div>
@@ -845,8 +870,13 @@ const ARCHETYPES = [
    计算与渲染逻辑
 ================================================================== */
 const STORAGE_KEY = "sap_progress_v1";
+const PASS_KEY = "sap_passcode_ok";
+/* 下单后随订单发放的口令；如需更换，改这一处即可 */
+const ACCESS_CODE = "STORY2026";
 let current = 0;
 let answers = new Array(QUESTIONS.length).fill(null);
+
+function passcodeOk(){ try{ return localStorage.getItem(PASS_KEY)==="1"; }catch(e){ return false; } }
 
 /* 读取本地缓存（刷新可恢复） */
 try{
@@ -942,6 +972,22 @@ function renderQuestion(){
 
   $("btn-next").style.visibility = current===QUESTIONS.length-1 ? "hidden" : "visible";
 }
+
+function tryPasscode(){
+  const v = ($("passcode-input").value||"").trim();
+  if(v === ACCESS_CODE){
+    try{ localStorage.setItem(PASS_KEY,"1"); }catch(e){}
+    $("passcode-error").textContent = "";
+    if(answers.some(a=>a!==null)){ showView("quiz"); renderQuestion(); }
+    else{ showView("cover"); }
+  }else{
+    $("passcode-error").textContent = "口令不正确，请核对订单后重试";
+    $("passcode-input").value = "";
+    $("passcode-input").focus();
+  }
+}
+$("btn-passcode").addEventListener("click", tryPasscode);
+$("passcode-input").addEventListener("keydown", e=>{ if(e.key==="Enter") tryPasscode(); });
 
 $("btn-start").addEventListener("click", ()=>{ showView("quiz"); renderQuestion(); });
 $("btn-prev").addEventListener("click", ()=>{
@@ -1070,6 +1116,7 @@ function renderResult(){
   const icons = allIcons.slice(1).map(n=>'<span class="icon-chip">'+n+'</span>').join("");
 
   body.innerHTML =
+    '<div class="watermark" id="result-watermark"></div>'+
     '<div class="result-hero">'+
       '<div class="result-glyph"><div class="ring"></div>'+portraitSVG(a.id,120)+'</div>'+
       '<div class="result-eyebrow">Your Match</div>'+
@@ -1128,7 +1175,26 @@ function renderResult(){
     try{ sessionStorage.removeItem(STORAGE_KEY); }catch(e){}
     showView("cover");
   });
+  fillWatermark();
   bindTap($("btn-share"), shareResult);
+}
+
+/* 结果页平铺溯源水印（半透明、不挡点击） */
+function fillWatermark(){
+  const wm = $("result-watermark");
+  if(!wm) return;
+  wm.innerHTML = "";
+  const text = "仅供本人使用 · 禁止转发";
+  const cols = 3, rows = 10;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const s=document.createElement("span");
+      s.textContent=text;
+      s.style.left=(c*33 + (r%2)*16)+"%";
+      s.style.top=(r*10)+"%";
+      wm.appendChild(s);
+    }
+  }
 }
 
 /* 同时绑定点击与触摸，规避部分安卓 WebView 丢 click 的问题 */
@@ -1185,10 +1251,14 @@ function copyText(text){
 $("lightbox-mask").addEventListener("click", closeLightbox);
 $("lightbox-img").addEventListener("click", e=>e.stopPropagation());
 
-/* 刷新后恢复未完成的答题进度 */
-if(answers.some(a=>a!==null)){
+/* 刷新后恢复：先过口令门，再恢复未完成的答题进度 */
+if(!passcodeOk()){
+  showView("passcode");
+}else if(answers.some(a=>a!==null)){
   showView("quiz");
   renderQuestion();
+}else{
+  showView("cover");
 }
 
 /* ---------- toast ---------- */
