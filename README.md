@@ -45,7 +45,13 @@ npx serve .
 
 ## 三、上线与部署步骤
 
-### 方案 A：豆包在线应用托管（本次正式线上入口，免备案、国内可访问）
+### 方案 A：GitHub Pages（当前对外主链接）
+
+- 仓库：`https://github.com/zqayw/story-archetype-match`，Pages 源为 `main` 分支根目录；代码推送到 `main` 后 GitHub 会自动重新部署，无需额外操作。
+- 线上地址：`https://zqayw.github.io/story-archetype-match/`
+- 注意：GitHub Pages 属海外托管，国内手机偶尔会慢、被污染或打不开；试水、自用、海外用户没问题，正式卖给国内买家时建议改用下面的国内备用托管。
+
+### 方案 B：豆包在线应用托管（备用，国内可达）
 
 1. 确认 `assets/long/` 20 张长图齐全。
 2. 在项目根目录执行发布命令（`lark-cli` 随桌面端提供；路径只接受相对当前目录）：
@@ -54,12 +60,12 @@ npx serve .
    ```
    - 不带 `--app-id` 会新建应用；更新已有应用务必带上上面的 app_id。
    - 发布是异步的，按返回的 `release_id` 用 `lark-cli apps +release-get --app-id <id> --release-id <release_id>` 轮询到 `finished`，再取 `online_url`。
-3. 线上地址（本次实例）：`https://tcnbwyblwhdg.doubao.link/app/app_17k1jx68vas`；可见范围设为外部可凭链接访问。
+3. 备用线上地址：`https://tcnbwyblwhdg.doubao.link/app/app_17k1jx68vas`；可见范围设为外部可凭链接访问。
 
-### 方案 B：其他国内静态托管（备用）
+### 方案 C：其他国内静态托管（备用）
 
 - 前端项目（`index.html` + `assets/`）可放到任意支持静态站点的国内托管；**注意 OSS / 云存储默认 Bucket 域名访问 HTML 会强制下载、不内联渲染**，要在线浏览网页必须绑定一个已完成 ICP 备案的自定义域名（需购买域名 + 实名备案 1–3 周）。
-- GitHub Pages、Vercel、Netlify、Cloudflare 等海外默认域名在国内手机上常被污染或打不开，**不建议用于正式售卖**。
+- Vercel、Netlify、Cloudflare 等海外默认域名在国内手机上常被污染或打不开，**不建议用于正式售卖**。
 
 ### 本地预览
 
