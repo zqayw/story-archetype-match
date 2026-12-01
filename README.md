@@ -19,7 +19,9 @@
 │   └── long/         # 20 张完整结果长图 PNG（每个原型一张，1080 宽）
 ├── server/           # 一人一码后端（可选，正式售卖时部署）
 │   ├── index.js      # FC 函数：校验 / 发码 / 封禁 / 列表
-│   ├── admin.mjs    # 卖家命令行脚本
+│   ├── admin.mjs     # 卖家命令行脚本（issue / ban / list）
+│   ├── admin-server.mjs  # 本地卖家后台代理服务（把面板接口转发到 FC，令牌留在本机）
+│   ├── admin-panel.html  # 卖家后台页面（由 admin-server 本机托管，不对外发布）
 │   ├── codes.json    # 初始空码表
 │   └── DEPLOY.md     # 阿里云部署手册
 └── README.md         # 本说明文档

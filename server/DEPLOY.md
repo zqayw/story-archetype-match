@@ -134,6 +134,25 @@ node admin.mjs ban ABCD2345
 node admin.mjs setup-site
 ```
 
+### 网页卖家后台（可选，免敲命令）
+
+除命令行外，还提供一个本机运行的网页后台：一键发码、批量备货、查码、封禁，并自动拼好专属链接和发货话术。
+
+启动（在 `server` 目录）：
+
+```bash
+node admin-server.mjs
+```
+
+然后浏览器打开 `http://127.0.0.1:8788`（端口可用环境变量 `SAP_PORT` 修改）。
+
+- 页面由本机代理 `admin-server.mjs` 托管；接口在服务端转发到 FC 并附加管理员令牌，**令牌不经过浏览器、不写进页面文件**。
+- 首次打开在配置里填写前端测试地址（专属链接前缀），保存到本机浏览器即可。
+- 批量出码可复制「口令,链接」清单或下载 CSV，导入第三方自动发货工具备货。
+- 关闭运行窗口即停止后台服务；该页面仅限卖家本机使用，不要上传到公开网站。
+
+> 为什么要走本机代理：FC 平台层会自动注入一套 CORS 头，与函数返回的头叠加后，浏览器直连会被跨域预检拦截（`Access-Control-Allow-Origin` 出现多值）。后台请求本机 `127.0.0.1` 属同源，不再触发跨域预检；命令行 `admin.mjs` 是服务端发起请求，不受此限制。
+
 ## 八、常见问题
 
 - **接口超时 / 500**：先查函数环境变量 `OSS_REGION`、`OSS_BUCKET` 是否正确，RAM 角色是否已授权 OSS 读写，Bucket 里是否存在 `codes.json`。
@@ -146,7 +165,7 @@ node admin.mjs setup-site
 
 - **事件入参兼容**：FC 内置运行时传给 handler 的 `event` 可能是 JSON 字符串、Buffer 或对象，代码统一先解析成对象；方法取 `requestContext.http.method` / `httpMethod`，路径取 `rawPath` / `requestContext.http.path`。
 - **OSS 写入必须传 Buffer**：`ali-oss` 的 `client.put(name, file)` 若第二参传 JSON 字符串，会被当作本地文件路径去 `stat`，报 `ENOENT`；需传 `Buffer.from(json, 'utf8')`，并带 `mime` 头。
-- **本地浏览器访问后端报 `Failed to fetch`**：命令行（curl / PowerShell）能通但内置自动化浏览器不通时，多为本机浏览器代理 / 网络分流问题，不是接口故障；换真机或正常浏览器、线上托管后复测。后端返回的 CORS 头为 `Access-Control-Allow-Origin: *`。
+- **本地浏览器直连后端报 `Failed to fetch` / CORS 多值拦截**：FC 平台层会叠加一套 CORS 头，浏览器直连预检会被拦；卖家后台已通过本机代理 `admin-server.mjs` 绕开（见第七节）。命令行 `admin.mjs` 为服务端请求，不受浏览器跨域限制。
 - **码表清空**：正式售卖前把 OSS 根目录 `codes.json` 覆盖为 `{"codes": {}}`；临时自测码用完及时 `ban` 或清空表，避免留下有效口令。
 - **静态托管开通走后端代理**：当前 RAM 用户没有单独 AccessKey，`setup-website` 路由复用 FC 函数已绑定的 `StoryArchetypeFcRole` 角色临时凭证（`context.credentials`）代调 OSS `putBucketWebsite`；代码里不写 AccessKey，也无需新建 RAM 用户。
 - **OSS 默认域名强制下载**：默认 Bucket 域名访问 HTML 会带 `Content-Disposition: attachment`，浏览器下载不渲染；在线浏览必须绑已备案自定义域名。本次正式前端入口走豆包应用托管，OSS 桶仅作备用。
