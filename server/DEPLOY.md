@@ -144,6 +144,8 @@ node admin.mjs setup-site
 node admin-server.mjs
 ```
 
+也可以直接双击同目录的 `启动卖家后台.bat`（会自动启动服务并打开浏览器）。
+
 然后浏览器打开 `http://127.0.0.1:8788`（端口可用环境变量 `SAP_PORT` 修改）。
 
 - 页面由本机代理 `admin-server.mjs` 托管；接口在服务端转发到 FC 并附加管理员令牌，**令牌不经过浏览器、不写进页面文件**。
