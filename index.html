@@ -203,15 +203,92 @@ body{
 .result-actions .btn{width:100%}
 .disclaimer{margin-top:22px;font-size:11px;color:var(--muted-2);line-height:1.7;text-align:center}
 
+/* ============ 规则引导页 intro ============ */
+.intro{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:8px}
+.intro-eyebrow{font-size:11px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+.intro-title{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.32;letter-spacing:.04em}
+.intro-title em{font-style:normal;color:var(--gold-soft)}
+.intro-sub{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.75;max-width:460px;font-weight:300}
+.intro-cards{display:grid;grid-template-columns:1fr;gap:12px;margin:24px 0 28px}
+@media(min-width:720px){.intro-cards{grid-template-columns:repeat(3,1fr)}}
+.intro-card{background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:16px;padding:18px}
+.intro-card .ic-num{font-family:var(--serif);font-size:13px;color:var(--gold-soft);letter-spacing:.1em;margin-bottom:8px}
+.intro-card h4{font-size:14px;color:var(--text);font-weight:600;margin-bottom:6px}
+.intro-card p{font-size:13px;color:var(--muted);line-height:1.65}
+.intro-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.intro-back{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 4px}
+
+/* ============ 创作者 / 引流卡 ============ */
+.creator-card{display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:18px;padding:18px 20px;margin-top:16px}
+.creator-mark{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px}
+.creator-main{flex:1;min-width:0}
+.creator-kicker{font-size:10px;letter-spacing:.22em;color:var(--muted-2);text-transform:uppercase;margin-bottom:3px}
+.creator-name{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--text)}
+.creator-copy{margin-top:5px;font-size:12px;color:var(--muted);line-height:1.65}
+.creator-link{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gold-soft);text-decoration:none;white-space:nowrap;border:1px solid var(--line-soft);border-radius:999px;padding:9px 16px}
+.creator-link:active{transform:scale(.97)}
+@media(max-width:520px){
+  .creator-card{flex-direction:column;align-items:flex-start;gap:12px}
+  .creator-link{width:100%;justify-content:center}
+}
+
+/* ============ 答题页双栏 ============ */
+.quiz-side .question-index{font-size:11px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;margin-bottom:12px}
+.quiz-side .side-quote{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.5;color:var(--text)}
+.quiz-side .side-quote em{font-style:normal;color:var(--gold-soft)}
+.quiz-side .side-lines{display:flex;gap:5px;margin-top:14px}
+.quiz-side .side-lines span{display:block;height:1px;background:var(--line-soft)}
+.quiz-side .side-lines span:nth-child(1){width:34px}
+.quiz-side .side-lines span:nth-child(2){width:20px}
+.quiz-side .side-lines span:nth-child(3){width:10px}
+.quiz-topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.quiz-exit{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 0}
+.quiz-tag{font-size:10px;letter-spacing:.2em;color:var(--muted-2);text-transform:uppercase}
+.progress-pct{font-size:12px;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+
+/* ============ 副原型卡片 ============ */
+.secondary-card{background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:20px;padding:20px;margin-top:16px}
+.secondary-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.secondary-title{font-size:11px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+.secondary-name{font-family:var(--serif);font-size:20px;font-weight:800;margin-top:6px}
+.secondary-sub{color:var(--muted);font-size:13px;margin-top:4px}
+.secondary-match{display:flex;align-items:baseline;gap:5px}
+.secondary-match .num{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--gold-soft)}
+.secondary-match .pct{color:var(--muted);font-size:12px}
+.secondary-desc{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7}
+.secondary-icons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.secondary-toggle{margin-top:14px;background:none;border:none;color:var(--gold-soft);font-size:13px;cursor:pointer;padding:6px 0}
+.secondary-details{display:none;margin-top:12px}
+.secondary-details.open{display:block}
+.compare-strip{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;background:rgba(166,50,63,.08);border:1px solid var(--line-soft);border-radius:14px}
+.compare-strip .cmp-icon{color:var(--gold);flex:none}
+.compare-strip p{font-size:13px;color:var(--muted);line-height:1.65}
+/* 原型档案角标 */
+.result-arch-no{margin-top:10px;font-size:10px;letter-spacing:.26em;color:var(--muted-2);text-transform:uppercase}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:var(--card-2);border:1px solid var(--line);color:var(--text);padding:11px 20px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:50}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ============ 响应式布局 ============ */
 /* 窄屏：双列改单列 */
 @media(max-width:400px){
   .two-col{grid-template-columns:1fr}
 }
-/* 桌面端留白 */
+/* 平板及以上：容器放宽，内容双栏舒展 */
+@media(min-width:720px){
+  .shell{max-width:880px}
+  .view{padding:0 32px 44px}
+  .analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .analysis-grid .card{margin-bottom:0}
+  .analysis-col{display:flex;flex-direction:column;gap:16px}
+  .question-layout{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
+  .quiz-side{position:sticky;top:90px}
+}
+@media(min-width:1024px){
+  .shell{max-width:960px}
+}
+/* 桌面端背景装饰展开 */
 @media(min-width:520px){
   body{background:
     radial-gradient(1000px 620px at 72% -10%, rgba(122,100,190,.22), transparent 60%),
@@ -273,26 +350,60 @@ body{
         <span><i class="dot"></i><span>20 种原型</span></span>
       </div>
       <button class="btn btn-primary" id="btn-start">开始测试</button>
+      <p class="cover-note" style="margin-top:14px">约 5–7 分钟 · 没有标准答案</p>
       <p class="cover-note">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或任何专业咨询结论。</p>
+      <div id="creator-cover"></div>
+    </div>
+  </section>
+
+  <!-- ============ 规则引导页 ============ -->
+  <section class="view" id="view-intro">
+    <div class="intro">
+      <div class="intro-eyebrow">02 · 开始之前</div>
+      <h2 class="intro-title">选那个最像你的<br><em>第一反应。</em></h2>
+      <p class="intro-sub">不需要想“哪种做法更正确”。这些题目关注的是你平常如何面对关系、责任、变化和选择。</p>
+      <div class="intro-cards">
+        <article class="intro-card"><div class="ic-num">01</div><h4>按平时作答</h4><p>选最接近日常自己的选项，不必刻意塑造成某种原型。</p></article>
+        <article class="intro-card"><div class="ic-num">02</div><h4>答案只保存在本机</h4><p>不需注册，刷新页面后可以从当前进度继续。</p></article>
+        <article class="intro-card"><div class="ic-num">03</div><h4>看见相似，也看见差异</h4><p>最终会得到一位主原型、一位副原型，以及六个维度的相似分析。</p></article>
+      </div>
+      <div class="intro-foot">
+        <button class="btn btn-primary" id="btn-intro-start">进入第 1 题 ↗</button>
+        <button class="intro-back" id="btn-intro-back">← 返回</button>
+      </div>
     </div>
   </section>
 
   <!-- ============ 答题页 ============ -->
   <section class="view" id="view-quiz">
+    <div class="quiz-topline">
+      <button class="quiz-exit" id="btn-quiz-exit">← 退出测试</button>
+      <span class="quiz-tag">Field Notes · Personality</span>
+    </div>
     <div class="quiz-head">
       <div class="quiz-progress">
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="progress-num" id="progress-num">1 / 30</div>
+        <span class="progress-pct" id="progress-pct">0%</span>
       </div>
     </div>
-    <div class="quiz-scene">
-      <div class="quiz-context" id="quiz-context">情境</div>
-      <h2 class="quiz-question" id="quiz-question"></h2>
-    </div>
-    <div class="options" id="options"></div>
-    <div class="quiz-foot">
-      <button class="link-btn" id="btn-prev">上一题</button>
-      <button class="link-btn" id="btn-next" style="color:var(--gold)">下一题</button>
+    <div class="question-layout">
+      <aside class="quiz-side">
+        <div class="question-index" id="question-index">Q—01</div>
+        <p class="side-quote">真实的选择<br><em>比标签更重要。</em></p>
+        <div class="side-lines"><span></span><span></span><span></span></div>
+      </aside>
+      <div class="quiz-main">
+        <div class="quiz-scene">
+          <div class="quiz-context" id="quiz-context">情境</div>
+          <h2 class="quiz-question" id="quiz-question"></h2>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="quiz-foot">
+          <button class="link-btn" id="btn-prev">上一题</button>
+          <button class="link-btn" id="btn-next" style="color:var(--gold)">下一题</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -876,6 +987,11 @@ const CODE_KEY = "sap_code";
 const API_BASE = "https://story-ae-access-sbtelhrvls.cn-beijing.fcapp.run";
 /* 演示固定回退码：正式售卖已清空；仅当 API_BASE 留空时才会用到 */
 const FALLBACK_CODE = "";
+/* 创作者 / 账号引流信息（替换此处即可同步封面与结果页两处卡片） */
+const CREATOR = {
+  name: "柚子今天不摸鱼",
+  link: "https://www.xiaohongshu.com/user/profile/68565f60000000001b021e63"
+};
 let current = 0;
 let answers = new Array(QUESTIONS.length).fill(null);
 
@@ -901,6 +1017,23 @@ function showView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   $("view-" + name).classList.add("active");
   window.scrollTo({ top:0 });
+}
+
+/* 创作者 / 账号引流卡（封面与结果页复用同一份数据） */
+function creatorCardHTML(){
+  return '<div class="creator-card">'+
+    '<div class="creator-mark">✳</div>'+
+    '<div class="creator-main">'+
+      '<div class="creator-kicker">Made with Care</div>'+
+      '<div class="creator-name">'+CREATOR.name+'</div>'+
+      '<div class="creator-copy">本测试为原创策划与制作，未经许可请勿搬运或二次售卖。关注账号，持续更新更多有趣测试；这是第一版，欢迎到评论区告诉我改进意见。</div>'+
+    '</div>'+
+    '<a class="creator-link" href="'+CREATOR.link+'" target="_blank" rel="noopener noreferrer">关注小红书账号 ↗</a>'+
+  '</div>';
+}
+function mountCreatorCards(){
+  const c = $("creator-cover");
+  if(c) c.innerHTML = creatorCardHTML();
 }
 
 /* ---------- 计分 ---------- */
@@ -949,7 +1082,9 @@ function matchArchetypes(pct){
 function renderQuestion(){
   const q = QUESTIONS[current];
   $("progress-num").textContent = (current+1) + " / " + QUESTIONS.length;
-  $("progress-fill").style.width = ((current)/QUESTIONS.length*100) + "%";
+  $("progress-fill").style.width = ((current+1)/QUESTIONS.length*100) + "%";
+  $("progress-pct").textContent = Math.round((current+1)/QUESTIONS.length*100) + "%";
+  $("question-index").textContent = "Q—" + String(current+1).padStart(2,"0");
   $("quiz-context").textContent = "情境 " + (current+1) + " · " + q.context;
   $("quiz-question").textContent = q.question;
   $("btn-prev").disabled = current===0;
@@ -1032,7 +1167,10 @@ function enterAfterPass(){
 $("btn-passcode").addEventListener("click", tryPasscode);
 $("passcode-input").addEventListener("keydown", e=>{ if(e.key==="Enter") tryPasscode(); });
 
-$("btn-start").addEventListener("click", ()=>{ showView("quiz"); renderQuestion(); });
+$("btn-start").addEventListener("click", ()=>{ showView("intro"); });
+$("btn-intro-start").addEventListener("click", ()=>{ renderQuestion(); showView("quiz"); });
+$("btn-intro-back").addEventListener("click", ()=>{ showView("cover"); });
+$("btn-quiz-exit").addEventListener("click", ()=>{ showView("cover"); });
 $("btn-prev").addEventListener("click", ()=>{
   if(current>0){ current--; persist(); renderQuestion(); }
 });
@@ -1141,6 +1279,16 @@ function radarSVG(pct){
   return '<svg viewBox="0 0 300 300">'+grid+axes+labels+area+dots+'</svg>';
 }
 
+/* 原型自身画像向量（0–3）归一化为六维百分条，用于副原型折叠面板 */
+function vectorBars(arch){
+  return DIMENSIONS.map(d=>{
+    const v = Math.round(((arch.vector[d.key]||0)/3)*100);
+    return '<div class="dim-row"><span class="dim-name">'+d.name+'</span>'+
+      '<div class="dim-bar"><div class="dim-fill" style="width:'+v+'%"></div></div>'+
+      '<span class="dim-val">'+v+'</span></div>';
+  }).join("");
+}
+
 function renderResult(){
   const { pct, top } = lastResult;
   const a = top.archetype;
@@ -1158,6 +1306,29 @@ function renderResult(){
   const lead = allIcons[0] || "";
   const icons = allIcons.slice(1).map(n=>'<span class="icon-chip">'+n+'</span>').join("");
 
+  const sec = lastResult.second;
+  const archNo = "ARCHETYPE NO." + String(ARCHETYPES.indexOf(a)+1).padStart(2,"0");
+
+  let secondaryHTML = "";
+  if(sec){
+    const sa = sec.archetype;
+    const secIcons = (sa.icons||[]).map(n=>'<span class="icon-chip">'+n+'</span>').join("");
+    secondaryHTML =
+      '<div class="secondary-card">'+
+        '<div class="secondary-head">'+
+          '<div><div class="secondary-title">另一种侧面 · Secondary</div>'+
+          '<div class="secondary-name">'+sa.name+'</div>'+
+          '<div class="secondary-sub">'+sa.sub+'</div></div>'+
+          '<div class="secondary-match"><span class="num">'+sec.match+'</span><span class="pct">% 相似</span></div>'+
+        '</div>'+
+        '<p class="secondary-desc">'+(sa.traits[0]||"")+'</p>'+
+        '<div class="secondary-icons">'+secIcons+'</div>'+
+        '<button class="secondary-toggle" id="btn-sec-toggle">展开六维分析 +</button>'+
+        '<div class="secondary-details" id="sec-details"><div class="dim-list">'+vectorBars(sa)+'</div></div>'+
+        '<div class="compare-strip"><span class="cmp-icon">↗</span><p>「'+a.name+'」是你的主原型，「'+sa.name+'」是你身上另一种相似的侧面；两者互补，也可能在不同情境下交替出现。</p></div>'+
+      '</div>';
+  }
+
   body.innerHTML =
     '<div class="watermark" id="result-watermark"></div>'+
     '<div class="result-hero">'+
@@ -1166,38 +1337,40 @@ function renderResult(){
       '<div class="result-name">'+(lead||a.name)+'</div>'+
       '<div class="result-sub">'+a.name+' · '+a.sub+'</div>'+
       '<div class="result-match"><span class="num">'+top.match+'</span><span class="pct">% 匹配度</span></div>'+
+      '<div class="result-arch-no">'+archNo+'</div>'+
     '</div>'+
 
-    '<div class="card">'+
-      '<div class="card-title"><span>六维性格画像</span></div>'+
-      '<div class="radar-wrap">'+radarSVG(pct)+'</div>'+
-      '<div class="dim-list">'+dimBars+'</div>'+
+    '<div class="analysis-grid">'+
+      '<div class="analysis-col">'+
+        '<div class="card">'+
+          '<div class="card-title"><span>六维性格画像</span></div>'+
+          '<div class="radar-wrap">'+radarSVG(pct)+'</div>'+
+          '<div class="dim-list">'+dimBars+'</div>'+
+        '</div>'+
+        '<div class="card">'+
+          '<div class="card-title"><span>人格特点</span></div>'+
+          '<div class="trait-list">'+traits+'</div>'+
+        '</div>'+
+        '<div class="card">'+
+          '<div class="card-title"><span>同型参考人物</span></div>'+
+          '<div class="icons-wrap">'+icons+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="analysis-col">'+
+        '<div class="mini-card"><h4>优势分析</h4><p>'+a.strength+'</p></div>'+
+        '<div class="mini-card"><h4>容易出现的问题</h4><p>'+a.blind+'</p></div>'+
+        '<div class="card">'+
+          '<div class="card-title"><span>面对压力时的反应</span></div>'+
+          '<p class="relate-text">'+a.pressure+'</p>'+
+        '</div>'+
+        '<div class="card">'+
+          '<div class="card-title"><span>与其他人格的相处特点</span></div>'+
+          '<p class="relate-text">'+a.relation+'</p>'+
+        '</div>'+
+      '</div>'+
     '</div>'+
 
-    '<div class="card">'+
-      '<div class="card-title"><span>人格特点</span></div>'+
-      '<div class="trait-list">'+traits+'</div>'+
-    '</div>'+
-
-    '<div class="card">'+
-      '<div class="card-title"><span>同型参考人物</span></div>'+
-      '<div class="icons-wrap">'+icons+'</div>'+
-    '</div>'+
-
-    '<div class="two-col">'+
-      '<div class="mini-card"><h4>优势分析</h4><p>'+a.strength+'</p></div>'+
-      '<div class="mini-card"><h4>容易出现的问题</h4><p>'+a.blind+'</p></div>'+
-    '</div>'+
-
-    '<div class="card" style="margin-top:16px">'+
-      '<div class="card-title"><span>面对压力时的反应</span></div>'+
-      '<p class="relate-text">'+a.pressure+'</p>'+
-    '</div>'+
-
-    '<div class="card">'+
-      '<div class="card-title"><span>与其他人格的相处特点</span></div>'+
-      '<p class="relate-text">'+a.relation+'</p>'+
-    '</div>'+
+    secondaryHTML+
 
     '<div class="result-actions">'+
       '<button class="btn btn-primary" id="btn-share">保存 / 分享长图</button>'+
@@ -1210,6 +1383,8 @@ function renderResult(){
       '<p class="preview-tip">长按长图可保存；点上方「保存 / 分享长图」会直接打开图片文件，安卓可下载</p>'+
     '</div>'+
 
+    creatorCardHTML()+
+
     '<p class="disclaimer">本测试为娱乐性互动内容，结果不构成心理诊断、职业测评或专业咨询结论。</p>';
 
   $("btn-retry").addEventListener("click", ()=>{
@@ -1218,6 +1393,14 @@ function renderResult(){
     try{ sessionStorage.removeItem(STORAGE_KEY); }catch(e){}
     showView("cover");
   });
+  const secToggle = $("btn-sec-toggle");
+  if(secToggle){
+    bindTap(secToggle, ()=>{
+      const det = $("sec-details");
+      const open = det.classList.toggle("open");
+      secToggle.textContent = open ? "收起六维分析 −" : "展开六维分析 +";
+    });
+  }
   fillWatermark();
   bindTap($("btn-share"), shareResult);
 }
@@ -1314,6 +1497,7 @@ if(!passcodeOk()){
 }else{
   showView("cover");
 }
+mountCreatorCards();
 
 /* ---------- toast ---------- */
 let toastTimer;
